@@ -36,9 +36,16 @@ h2.sec{font-size:1.867em;margin-bottom:4px}.mut{color:var(--m)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:18px}
 .card{position:relative;background:var(--p);border:1px solid var(--l);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:.2s}
 .card:hover{transform:translateY(-4px);border-color:var(--a)}
-.card::after{content:'3D · operaciones · paso a paso';position:absolute;top:10px;right:10px;font-size:.733em;background:#000a;color:var(--a);padding:2px 9px;border-radius:10px}
+.card::after{content:attr(data-tag);position:absolute;top:10px;right:10px;font-size:.733em;background:#000a;color:var(--a);padding:2px 9px;border-radius:10px}
 .card img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;background:radial-gradient(circle at 50% 40%,var(--p),var(--bg))}
-.ci{padding:12px 16px 16px}.ci small{color:var(--a);text-transform:uppercase;font-size:.733em;letter-spacing:.12em}.ci h3{margin:2px 0 4px}.ci p{color:var(--m);font-size:.9em}
+.ci{padding:12px 16px 16px}.ci small{display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;font-size:.7em;letter-spacing:.1em;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid}
+.ci small.m{color:var(--a);border-color:color-mix(in srgb,var(--a) 55%,transparent);background:color-mix(in srgb,var(--a) 12%,transparent)}
+.ci small.i{color:#6cc3ff;border-color:#6cc3ff8c;background:#6cc3ff1f}
+.chips button .n{display:inline-block;min-width:1.6em;margin-left:6px;padding:0 6px;border-radius:999px;background:#ffffff1a;font-size:.85em;text-align:center}
+.chips button.on .n{background:#0000002a}
+#chipsC{margin-top:16px}
+.grp{display:flex;align-items:center;gap:10px;margin:28px 0 0;font-size:1.25em}.grp::after{content:'';flex:1;height:1px;background:var(--l)}
+.grp .ic{font-size:.9em}.grp small{color:var(--m);font-weight:400;font-size:.7em}.ci h3{margin:2px 0 4px}.ci p{color:var(--m);font-size:.9em}
 .ci em{display:block;color:var(--a);font-size:.8em;margin-top:6px;font-style:normal}
 #q,#gq{width:100%;padding:12px 16px;font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:12px;margin:16px 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:5px 14px;font-size:.867em}
@@ -63,7 +70,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #tools button{font:inherit;font-size:12px;cursor:pointer;border:1px solid #fff3;background:#000a;color:#fff;padding:5px 11px;border-radius:999px}
 #sp{background:var(--p);border-left:1px solid var(--l);padding:18px;overflow:auto;zoom:var(--z)}
 #ph h2{font-size:1.55em;line-height:1.25}#ph small{color:var(--a);letter-spacing:.12em;text-transform:uppercase;font-size:.8em}#ph p{color:var(--t2);margin-top:6px}
-.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 4px;background:var(--bg);border:1px solid var(--l);border-radius:12px;padding:4px}
+.modos.c4{grid-template-columns:repeat(4,1fr)}.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 4px;background:var(--bg);border:1px solid var(--l);border-radius:12px;padding:4px}
 .modos button{font:inherit;font-size:.86em;cursor:pointer;border:0;background:none;color:var(--m);padding:8px 4px;border-radius:9px;line-height:1.25}
 .modos button.on{background:var(--a);color:#111;font-weight:700}.modos button:not(.on):hover{color:var(--t)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
@@ -129,7 +136,7 @@ footer{max-width:1150px;margin:auto;padding:0 22px 60px;color:var(--m);font-size
 <div class="acc"><button id="fsm" title="Letra más chica" aria-label="Letra más chica">A−</button><button id="fsp" title="Letra más grande" aria-label="Letra más grande">A+</button><button id="ajbtn" title="Ajustes de lectura y voz" aria-label="Ajustes">⚙ Ajustes</button></div></div></header>
 
 <section id="inicio" class="tab on"><div id="ini"></div></section>
-<section id="catalogo" class="tab"><div id="catH"></div><div class="grid" id="grid"></div></section>
+<section id="catalogo" class="tab"><div id="catH"></div><div class="chips" id="chipsC" role="group" aria-label="Filtrar por tipo de equipo"></div><div id="grid"></div></section>
 <section id="busqueda" class="tab"><div id="busH"></div><input id="q" placeholder="Equipo, pieza, operación o término técnico…" autocomplete="off" aria-label="Buscar"><div class="chips" id="chips"></div><div id="gdef"></div><div class="grid" id="res"></div></section>
 <section id="glosario" class="tab"><div id="gloH"></div><input id="gq" placeholder="Filtra un término…" autocomplete="off" aria-label="Filtrar glosario"><div class="gl" id="gl"></div></section>
 <footer id="pie"></footer>
@@ -139,7 +146,7 @@ footer{max-width:1150px;margin:auto;padding:0 22px 60px;color:var(--m);font-size
 <div id="tools"><button id="vreset" title="Volver a la vista inicial">⟲ Vista</button></div>
 <div class="hint" id="hint"></div></div>
 <aside id="sp"><button id="back">← Volver</button><div id="ph" style="margin-top:14px"></div>
-<div class="modos" role="tablist" aria-label="Modo de estudio"><button data-md="modelo" class="on" role="tab">Modelo y piezas</button><button data-md="ops" role="tab">Operaciones</button><button data-md="uso" role="tab">Paso a paso</button></div>
+<div class="modos" role="tablist" aria-label="Modo de estudio"><button data-md="modelo" class="on" role="tab">Modelo y piezas</button><button data-md="ops" role="tab">Operaciones</button><button data-md="trab" role="tab">Trabajos</button><button data-md="uso" role="tab">Paso a paso</button></div>
 <div id="pm">
 <div class="row"><button class="voz" id="leer">🔊 Escuchar explicación</button><button class="btn" id="bx">Desglosar</button><button class="btn2" id="bs">▶ Ver funcionamiento</button></div>
 <div id="simbox"><div id="simtxt"></div><div id="simctl"><input type="range" id="simr" aria-label="Abrir o cerrar el instrumento"><div class="row" style="margin-top:6px"><button class="btn2" id="simauto">▶ Animar</button><button class="voz" id="simv">🔊 Leer la medida</button></div></div><div id="simdet"></div></div>
@@ -5020,7 +5027,9 @@ function herrTorno(tipo,o){const g=new THREE.Group();o=o||{};
 function escTorno(o){const G=new THREE.Group(),rot=new THREE.Group();G.add(rot);if(o.extra)o.extra(G,OUT);
  const R=o.D/2,P=new PiezaT({L:o.L,R,x0:o.puntos?0:-22,st:o.st||0});if(o.pre)o.pre(P);rot.add(P.mesh);
  if(o.puntos){G.add(puntos(o.L));const pe=perro(R);pe.position.x=8;rot.add(pe)}else rot.add(plato(R));
- let ros=null;if(o.rosca){const r=o.rosca;ros=new Rosca(r.xa,r.xb,r.R,r.p);rot.add(ros.mesh);for(let i=P.I(r.xa);i<=P.I(r.xb);i++)if(P.ro[i]>0)P.ro[i]=Math.min(P.ro[i],r.R-.866*r.p*.72);P.sucio=true}
+ let ros=null;if(o.rosca){const r=o.rosca;ros=new Rosca(r.xa,r.xb,r.R,r.p);rot.add(ros.mesh);const nucleo=()=>{for(let i=P.I(r.xa);i<=P.I(r.xb);i++)if(P.ro[i]>0)P.ro[i]=Math.min(P.ro[i],r.R-.866*r.p*.72);P.sucio=true};
+  /* rosca diferida: la barra se cilindra primero y la malla de la rosca aparece con el evento G.userData.rosca() */
+  if(r.dif){ros.mesh.visible=false;G.userData.rosca=()=>{ros.mesh.visible=true;nucleo()}}else nucleo()}
  const HT={};const usa=h=>{if(!HT[h]){const k=h.split(':');HT[h]=herrTorno(k[0],o.herr&&o.herr[h]||{});G.add(HT[h])}Object.entries(HT).forEach(([k,v])=>v.visible=k===h);return HT[h]};
  const w=o.w||TAU*1.1,Lm=linea(o.p0||[o.L+30,R+25],o.mov,{h:o.h0||'ext',rap:o.rap,w,xa:o.rosca&&o.rosca.xa,paso:o.rosca&&o.rosca.p});
  const vir=new Virutas(G,o.vir||'viruta',170,2.2),chi=o.chispas?new Chispas(G):null;vir.piso=-90;
@@ -5190,7 +5199,7 @@ window.SITIO={
  heroTag:'Mecánica industrial · modelos 3D modelados en Blender',heroA:'Bienvenido a',heroB:'Industrializando',
  heroP:'Referencia técnica de máquinas-herramienta e instrumentos de metrología dimensional. Cada equipo incluye su modelo 3D desarmable pieza por pieza, la simulación de las operaciones de maquinado o de medición que ejecuta, el procedimiento de operación animado paso a paso y las fichas técnicas de sus componentes, con lectura en voz alta.',
  heroBtn:'Explorar el catálogo →',basT:'Fundamentos técnicos',basS:'Conceptos base del maquinado por arranque de viruta y de la metrología dimensional.',usoT:'Cómo consultar esta página',
- catT:'Catálogo',catS:'Selecciona un equipo para estudiar su modelo 3D, las operaciones que ejecuta y su procedimiento de operación.',
+ catT:'Catálogo',catS:'Filtra por tipo de equipo y selecciona uno para estudiar su modelo 3D, las operaciones que ejecuta, los trabajos que fabrica y su procedimiento de operación.',
  busT:'Búsqueda',busS:'Busca por equipo, categoría, pieza, operación o término técnico (por ejemplo: husillo, nonio, refrentado, escariado, avance por diente).',
  gloT:'Glosario técnico',gloS:'Terminología del taller de maquinado y de metrología, con definiciones técnicas. Selecciona 🔊 para escucharlas.',
  pie:'Modelos 3D modelados pieza por pieza en Blender con dimensiones de referencia de equipos comerciales. Las animaciones de operaciones se ejecutan a velocidad reducida con fines de estudio; los parámetros indicados son valores de referencia y deben ajustarse según el fabricante de la herramienta, el material y la rigidez del montaje. La lectura en voz alta utiliza las voces en español instaladas en el equipo.',
@@ -5205,6 +5214,7 @@ window.SITIO={
   ['Selecciona un equipo','Ingresa al catálogo o a la búsqueda. Cada tarjeta corresponde a una máquina-herramienta o a un instrumento de medición.'],
   ['Modelo y piezas','Gira y amplía el modelo 3D. Al seleccionarlo se desglosa en sus componentes reales; cada pieza tiene una ficha técnica de cinco campos.'],
   ['Operaciones','Simulación 3D de cada operación que el equipo ejecuta, con remoción de material, viruta o chispa, etapas sincronizadas y parámetros de corte o de medición.'],
+  ['Trabajos','En las máquinas-herramienta, tres piezas sencillas y reales (pernos, bujes, placas, ejes) fabricadas de principio a fin con animación 3D, cambio de herramienta y datos de corte.'],
   ['Paso a paso','Procedimiento de operación animado: cada paso enfoca y resalta las piezas que intervienen. Puede reproducirse completo con narración en voz alta.']],
  glos:[
   ['Velocidad de corte (Vc)','Velocidad tangencial relativa entre el filo y el material, en m/min. Depende del material de la pieza y de la herramienta: acero al carbono con HSS ≈ 25–30 m/min; con carburo ≈ 150–250 m/min; aluminio con carburo ≈ 300–1 000 m/min.'],
@@ -5910,6 +5920,224 @@ uso:[
  {t:'Lectura de máximos y mínimos',x:'Registrar la lectura máxima y la mínima; su diferencia es la variación total (TIR). Ajustar los marcadores de tolerancia para inspecciones repetitivas.',foco:['Marcadores de tolerancia','Aguja contadora de vueltas'],op:['excentricidad',12.6,14],caja:[[-32,-32,-5],[32,32,10]],dir:[0,0,1],dur:7}]});
 })();
 
+/* Trabajos sencillos (piezas reales de taller) para cada máquina-herramienta */
+(function(){
+const T=id=>CAT.find(t=>t.id===id);
+const L=90;
+/* pasadas de roscado sincronizadas */
+const TH=(xs,xe,R,ds,e1,e2)=>{const m=[];ds.forEach((d,i)=>{m.push({e:i<ds.length-1?e1:e2,s:'Pasada de roscado '+(i+1)+' de '+ds.length+' · profundidad '+d.toFixed(2)+' mm'},['th',xs,xe,R-d,d],['r',xe,R+2],['r',xs,R+2])});return m};
+/* caída de la pieza separada */
+const caeV=(G,K,ms)=>{ms.forEach(m=>G.add(m));G.userData.caen=ms.map(m=>({m,v:new K.V3(0,0,120),w:-2,y:-70}))};
+
+/* ================= TORNO ================= */
+T('torno').trabIntro='Piezas sencillas y reales que se fabrican en el torno paralelo, de principio a fin: cada trabajo encadena varias operaciones con cambio de herramienta, como se ejecutan en el taller.';
+T('torno').trab=[
+ {id:'perno',n:'Perno de tope con cabeza',r:'Refrentado, cilindrado, chaflán y tronzado',
+  d:'Un perno de tope limita la carrera de una pieza móvil en un dispositivo o una prensa. Se fabrica a partir de barra redonda en una sola sujeción: se refrenta la cara, se cilindra el vástago dejando una cabeza del diámetro original, se chaflana la punta y se tronza a la longitud final.\n\nAl maquinar todo sin soltar la pieza del plato, el vástago y la cabeza quedan concéntricos y la cara de la cabeza perpendicular al eje, lo que garantiza un apoyo correcto del perno.',
+  et:['Refrentado de la cara frontal','Cilindrado del vástago Ø40 → Ø30 en dos pasadas','Perfilado del hombro y chaflán de la punta','Tronzado a la longitud final','Retiro: perno terminado'],
+  datos:[['Material','Acero AISI 1018, barra Ø40 mm'],['Herramientas','Inserto CNMG 120408 (cilindrar y chaflanar) y cuchilla de tronzar de 3 mm'],['Velocidad de corte','Vc = 180 m/min → ≈ 1 430 RPM a Ø40'],['Avance','0.2 mm/rev en desbaste; 0.06 mm/rev en el tronzado'],['Medidas','Cabeza Ø40 × 10 mm, vástago Ø30 × 31.5 mm, chaflán 1 × 45°'],['Tiempo aproximado','8 minutos por pieza']],
+  a:{k:'torno',L,D:40,h0:'ext',herr:{tronzar:{w:3}},cam:{t:[66,0,8],d:300,dir:[.22,.6,.77]},
+   mov:[{e:0,s:'Refrentado de la cara · ap 0.5 mm'},['r',89.5,23],['f',89.5,-.6,5],['r',92,-.6],['r',92,23],
+    {e:1,s:'Cilindrado de desbaste · Ø40 → Ø35'},['r',92,17.5],['f',58,17.5,12],['r',58,19.5],['r',92,19.5],
+    {e:1,s:'Cilindrado · Ø35 → Ø30'},['r',92,15],['f',58,15,10],
+    {e:2,s:'Perfilado del hombro de la cabeza'},['f',58,20.6,3],['r',60,23],
+    {e:2,s:'Chaflán de la punta · 1 × 45°'},['r',86.5,16],['r',86.5,15.4],['f',89.9,12,2.2],['r',95,13],['r',112,32],
+    {e:3,s:'Tronzado a 41.5 mm de longitud · 0.06 mm/rev',h:'tronzar'},['r',45,23],['f',45,12,2.6],['r',45,13.5],['f',45,5,2.2],['r',45,6.5],['f',45,.8,1.6],['f',45,-.6,1.2],
+    {ev:(P,G,rot,K)=>{for(let i=P.I(48.1);i<P.n;i++){P.ro[i]=0;P.ri[i]=0}P.sucio=true;caeV(G,K,[K.cyl(20,20,10,'x','acero',53,0,0,48),K.cyl(15,15,31.5,'x','acero',73.75,0,0,48)])}},['w',2.2],
+    {e:4,s:'Retiro de la cuchilla · perno terminado'},['r',45,25],['r',L+30,45]]}},
+ {id:'buje',n:'Buje separador',r:'Exterior Ø34, barreno Ø10, longitud 29 mm',
+  d:'El buje separador mantiene una distancia fija entre dos piezas montadas sobre un mismo tornillo o eje, por ejemplo entre dos poleas o entre una placa y un soporte. Se fabrica con el diámetro exterior y el barreno maquinados en la misma sujeción para que ambos queden concéntricos.\n\nLa secuencia combina el carro (refrentado, cilindrado y tronzado) con el contrapunto (punteado y taladrado). El barreno se perfora más profundo que la longitud del buje para que al tronzar la pieza salga ya perforada de lado a lado.',
+  et:['Refrentado de la cara','Cilindrado exterior Ø40 → Ø34','Punteado con broca de centros desde el contrapunto','Taladrado Ø10 mm con picoteo','Tronzado del buje','Retiro: buje terminado'],
+  datos:[['Material','Acero AISI 1018, barra Ø40 mm'],['Herramientas','Inserto CNMG 120408, broca de centros A3.15, broca helicoidal HSS Ø10 mm y cuchilla de tronzar de 3 mm'],['Velocidades','Cilindrado 1 400 RPM; taladrado Vc = 25 m/min → ≈ 800 RPM'],['Avances','0.2 mm/rev cilindrado; 0.15 mm/rev taladrado; 0.06 mm/rev tronzado'],['Medidas','Ø34 × Ø10 × 29 mm'],['Control','Concentricidad exterior-barreno ≤ 0.05 mm']],
+  a:{k:'torno',L,D:40,h0:'ext',w:Math.PI*2*1.4,herr:{centro:{R:1.6,ang:118,cs:4,pl:2.5},broca:{R:5,ang:118,lf:70},tronzar:{w:3}},cam:{t:[70,0,6],d:290,dir:[.42,.5,.75]},
+   mov:[{e:0,s:'Refrentado de la cara'},['r',89.5,23],['f',89.5,-.6,5],['r',92,-.6],['r',92,23],
+    {e:1,s:'Cilindrado exterior · Ø40 → Ø34'},['r',92,17],['f',56,17,10],['f',56,20.6,2.5],['r',58,23],['r',120,45],
+    {e:2,s:'Punteado con broca de centros',h:'centro'},['r',98,0],['f',86.5,0,3],['r',100,0],
+    {e:3,s:'Cambio a broca Ø10 mm',h:'broca'},['w',.8],{e:3,s:'Taladrado con picoteo · 0.15 mm/rev'},['r',92,0],['f',80,0,4],['r',94,0],['r',81,0],['f',68,0,4],['r',94,0],['r',69,0],['f',54,0,4],['r',130,0],
+    {e:4,s:'Tronzado del buje · 0.06 mm/rev',h:'tronzar'},['r',57,23],['f',57,12,2.6],['r',57,13.5],['f',57,7,2.2],['r',57,8.5],['f',57,4.6,1.4],
+    {ev:(P,G,rot,K)=>{for(let i=P.I(60.1);i<P.n;i++){P.ro[i]=0;P.ri[i]=0}P.sucio=true;const b=K.piezaInst('anillo',{d:10,t:12,h:29.5});b.rotation.z=-Math.PI/2;b.position.x=60;caeV(G,K,[b])}},['w',2.2],
+    {e:5,s:'Retiro de la cuchilla · buje terminado'},['r',57,25],['r',L+30,45]]}},
+ {id:'esparrago',n:'Espárrago roscado M24 × 3',r:'Cilindrado al diámetro nominal y roscado',
+  d:'Un espárrago es una varilla roscada que une dos piezas con tuerca. En el torno se cilindra la barra hasta el diámetro nominal de la rosca y después se talla el filete con una herramienta de perfil 60°, acoplando el carro al husillo patrón para que avance exactamente un paso por cada vuelta.\n\nAntes del roscado se deja una zona de salida (alivio) sin filete, para que la herramienta termine cada pasada sin chocar contra el hombro. La profundidad total del filete se reparte en pasadas decrecientes.',
+  et:['Refrentado de la cara','Desbaste Ø40 → Ø28 en dos pasadas','Acabado al diámetro nominal Ø24','Cambio a la herramienta de roscar 60°','Pasadas de roscado de desbaste','Pasada final a profundidad total','Retiro y verificación'],
+  datos:[['Material','Acero AISI 1045, barra Ø40 mm'],['Rosca','M24 × 3 (paso grueso ISO), longitud roscada 33 mm'],['Herramientas','Inserto CNMG 120408 e inserto de roscar 16ER 3.0 ISO'],['Velocidad','Cilindrado 1 300 RPM; roscado ≈ 400 RPM'],['Profundidad del filete','0.6134 × 3 = 1.84 mm en 5 pasadas'],['Control','Anillo calibre M24 × 3 6g pasa/no pasa']],
+  a:{k:'torno',L,D:40,h0:'ext',w:Math.PI*2*3,rosca:{xa:56,xb:89.4,R:12,p:3,dif:1},cam:{t:[66,0,6],d:260,dir:[.2,.6,.78]},
+   mov:[{e:0,s:'Refrentado de la cara'},['r',89.5,23],['f',89.5,-.6,5],['r',92,-.6],['r',92,23],
+    {e:1,s:'Desbaste · Ø40 → Ø34'},['r',92,17],['f',50,17,13],['r',50,19],['r',92,19],
+    {e:1,s:'Desbaste · Ø34 → Ø28'},['r',92,14],['f',50,14,13],['r',50,16],['r',92,16],
+    {e:2,s:'Acabado al diámetro nominal Ø24 · 0.1 mm/rev'},['r',92,12],['f',50,12,9],['f',50,20.6,3],['r',52,23],['r',96,20],
+    {e:3,s:'Cambio a la herramienta de roscar 60°',h:'rosca',ev:(P,G)=>G.userData.rosca()},['w',1]]
+    .concat(TH(96,55,12,[.5,.9,1.3,1.6,1.84],4,5),[{e:6,s:'Retiro y verificación con anillo calibre M24 × 3'},['r',122,45]])}}];
+
+/* ================= FRESADORA VERTICAL ================= */
+const PZ={X:100,Z:60,H:40};
+const plano=B=>{for(let k=0;k<B.h.length;k++){B.h[k]=40;B.F.set(k,1)}B.tsuc=true};
+const graba=(pts,y,v)=>{const m=[['r',pts[0][0],44,pts[0][1]],['f',pts[0][0],y,pts[0][1],3]];pts.slice(1).forEach(p=>m.push(['f',p[0],y,p[1],v]));m.push(['r',pts[pts.length-1][0],44,pts[pts.length-1][1]]);return m};
+T('fresa_v').trabIntro='Trabajos sencillos y frecuentes en la fresadora vertical: piezas de taller que se terminan en pocos minutos, con su secuencia completa de maquinado.';
+T('fresa_v').trab=[
+ {id:'placa_base',n:'Placa base planeada y chaflanada',r:'Cara superior plana y aristas sin filo',
+  d:'Una placa base sirve como apoyo de un dispositivo, de una guarda o de un soporte. La cara superior se planea con fresa frontal de insertos para dejarla plana y con buen acabado, y después se chaflanan las aristas del contorno para eliminar filos que cortan al manipularla.\n\nEl planeado se ejecuta en dos pasadas: una de desbaste que elimina la costra de laminación y otra de acabado con poca profundidad. El chaflán se maquina con una fresa de 90° que recorre el contorno completo.',
+  et:['Aproximación fuera de la pieza','Planeado de desbaste · ap 1.5 mm','Planeado de acabado · ap 0.5 mm','Cambio a fresa de chaflanar 90°','Chaflán 3 × 45° en el contorno','Retiro'],
+  datos:[['Material','Placa de acero A36 de 100 × 60 × 40 mm'],['Herramientas','Fresa frontal Ø63 con 5 insertos y fresa de chaflanar 90° Ø16'],['Velocidad de corte','Planeado Vc = 180 m/min → ≈ 900 RPM; chaflán ≈ 1 200 RPM'],['Avance','fz = 0.15 mm/diente en desbaste; 0.08 mm/diente en acabado'],['Resultado','Planitud ≤ 0.03 mm, Ra ≈ 1.6 µm, aristas con chaflán 3 × 45°']],
+  a:{k:'bloque',pieza:PZ,sujecion:'prensa',h0:'frontal',herr:{frontal:{R:31.5},chaflan:{R:8,lf:20}},p0:[-150,90,0],cam:{t:[0,25,0],d:330,dir:[.3,.62,.73]},
+   mov:[{e:0,s:'Aproximación fuera de la pieza'},['r',-100,38.5,0],
+    {e:1,s:'Planeado de desbaste · ap 1.5 mm · vf 760 mm/min'},['f',100,38.5,0,24],['r',100,48,0],['r',-100,48,0],['r',-100,38,0],
+    {e:2,s:'Planeado de acabado · ap 0.5 mm · fz 0.08 mm/diente'},['f',100,38,0,16],['r',100,90,0],
+    {e:3,s:'Cambio a fresa de chaflanar 90°',h:'chaflan'},['r',-58,90,30],['r',-58,35,30],
+    {e:4,s:'Chaflán 3 × 45° · arista posterior'},['f',50,35,30,14],{e:4,s:'Chaflán · arista derecha'},['f',50,35,-30,14],{e:4,s:'Chaflán · arista frontal'},['f',-50,35,-30,14],{e:4,s:'Chaflán · arista izquierda'},['f',-50,35,30,14],
+    {e:5,s:'Retiro del husillo · placa terminada'},['r',-50,90,30]]}},
+ {id:'calza',n:'Calza escalonada de tope',r:'Dos escalones de 10 mm con fresa de punta',
+  d:'La calza escalonada es un bloque con escalones de alturas conocidas en uno de sus extremos que se utiliza para apoyar o elevar piezas en la prensa y en dispositivos de sujeción, o como tope de altura. Cada escalón se maquina con una fresa de punta trabajando con su costado (fresado de hombro).\n\nEl primer escalón requiere varias pasadas laterales porque es más ancho que la fresa; el segundo, más angosto, se termina en una sola pasada a mayor profundidad. Las paredes quedan perpendiculares a la base porque las genera el costado de la fresa.',
+  et:['Aproximación lateral','Primer escalón · 10 mm de profundidad en 3 pasadas','Segundo escalón · 20 mm de profundidad','Retiro'],
+  datos:[['Material','Bloque de aluminio 6061-T6 de 100 × 60 × 40 mm'],['Herramienta','Fresa de punta de carburo Ø12, 3 filos'],['Velocidad de corte','Vc = 250 m/min → ≈ 6 600 RPM (limitada a la máxima del husillo)'],['Avance','fz = 0.05 mm/diente'],['Medidas','Escalones de 40, 30 y 20 mm de altura'],['Tolerancia','±0.05 mm en altura de cada escalón']],
+  a:{k:'bloque',pieza:PZ,sujecion:'prensa',h0:'plana:12',herr:{'plana:12':{R:6,lf:26,z:3}},p0:[90,80,-24],cam:{t:[25,22,0],d:280,dir:[.62,.5,.6]},
+   mov:[{e:0,s:'Aproximación lateral al extremo de la pieza'},['r',60,30,-24],
+    {e:1,s:'Primer escalón · pasada 1 de 3 · ap 10 mm'},['f',44,30,-24,10],['f',44,30,24,16],
+    {e:1,s:'Primer escalón · pasada 2 de 3'},['f',38,30,24,10],['f',38,30,-24,16],
+    {e:1,s:'Primer escalón · pasada 3 de 3'},['f',32,30,-24,10],['f',32,30,24,16],['r',60,30,24],
+    {e:2,s:'Segundo escalón · profundidad 20 mm'},['r',60,20,24],['f',44,20,24,8],['f',44,20,-24,14],
+    {e:3,s:'Retiro del husillo · calza terminada'},['r',44,80,-24]]}},
+ {id:'grabado',n:'Placa de identificación grabada',r:'Marco e iniciales grabados a 1.2 mm',
+  d:'Las placas de identificación marcan máquinas, dispositivos y gavetas de herramienta. Con una fresa de punta pequeña se graba un marco y las iniciales del taller sobre una cara ya planeada; la herramienta baja a la profundidad del grabado y sigue el contorno de cada trazo.\n\nEl ancho del trazo es igual al diámetro de la fresa. Para grabar se usan altas revoluciones y avance moderado, y la profundidad se mantiene pequeña para no romper la herramienta.',
+  et:['Grabado del marco perimetral','Grabado de la letra I','Grabado de la letra M','Retiro'],
+  datos:[['Material','Placa de acero de 100 × 60 mm con la cara superior planeada'],['Herramienta','Fresa de punta de carburo Ø4, 2 filos'],['Velocidad','≈ 4 000 RPM (Vc ≈ 50 m/min)'],['Avance','vf = 120 mm/min; penetración a 30 mm/min'],['Profundidad del grabado','1.2 mm'],['Texto','Iniciales «IM» con marco de 84 × 48 mm']],
+  a:{k:'bloque',pieza:PZ,sujecion:'prensa',h0:'plana:4',herr:{'plana:4':{R:2,lf:12,z:2}},pre:plano,p0:[-60,80,-30],cam:{t:[0,38,0],d:210,dir:[.12,.82,.56]},
+   mov:[{e:0,s:'Grabado del marco · profundidad 1.2 mm'}].concat(graba([[-42,-24],[42,-24],[42,24],[-42,24],[-42,-24]],38.8,22),
+    [{e:1,s:'Grabado de la letra I'}],graba([[-30,-14],[-16,-14]],38.8,12),graba([[-23,-14],[-23,14]],38.8,12),graba([[-30,14],[-16,14]],38.8,12),
+    [{e:2,s:'Grabado de la letra M'}],graba([[-4,14],[-4,-14],[9,4],[22,-14],[22,14]],38.8,12),
+    [{e:3,s:'Retiro · placa grabada'},['r',22,80,14]])}}];
+
+/* ================= FRESADORA HORIZONTAL ================= */
+const PH={X:140,Z:60,H:50};
+T('fresa_h').trabIntro='Trabajos sencillos que aprovechan la rigidez de la fresadora horizontal y sus fresas montadas en el árbol: ranuras, canales y rebajes en piezas de taller.';
+T('fresa_h').trab=[
+ {id:'peine',n:'Placa ranurada (tres ranuras)',r:'Ranuras paralelas de 8 × 12 mm',
+  d:'Una placa con ranuras paralelas sirve como base de sujeción para tornillos de cabeza en T, como guía de ajuste o como soporte tipo peine. Con una fresa de disco se corta cada ranura en una sola pasada a todo lo largo de la pieza.\n\nEntre ranura y ranura solo se mueve la mesa en dirección transversal la distancia exacta, leyendo el tambor graduado del carro, de modo que la separación entre ranuras queda uniforme.',
+  et:['Posicionado de la primera ranura','Ranura 1 · ap 12 mm','Ranura 2','Ranura 3','Retiro'],
+  datos:[['Material','Placa de acero A36 de 140 × 60 × 50 mm'],['Herramienta','Fresa de disco de tres cortes Ø100 × 8 mm, 24 dientes'],['Velocidad de corte','Vc = 30 m/min (HSS) → ≈ 95 RPM'],['Avance de mesa','vf = 60 mm/min'],['Separación entre ranuras','18 mm entre centros'],['Medida de cada ranura','8 mm de ancho × 12 mm de profundidad']],
+  a:{k:'bloque',pieza:PH,sujecion:'prensa',h0:'disco',herr:{disco:{R:50,w:8,N:24}},giro:-5,p0:[-150,130,-18],cam:{t:[0,45,0],d:380,dir:[.55,.5,.67]},
+   mov:[{e:0,s:'Posicionado transversal de la primera ranura (Z = −18 mm)'},['r',-130,88,-18],
+    {e:1,s:'Ranura 1 · ap 12 mm · vf 60 mm/min'},['f',135,88,-18,30],['r',135,130,-18],['r',-130,130,0],['r',-130,88,0],
+    {e:2,s:'Ranura 2 · desplazamiento transversal de 18 mm'},['f',135,88,0,30],['r',135,130,0],['r',-130,130,18],['r',-130,88,18],
+    {e:3,s:'Ranura 3 · desplazamiento transversal de 18 mm'},['f',135,88,18,30],
+    {e:4,s:'Retiro de la consola · placa terminada'},['r',135,130,18],['r',300,150,0]]}},
+ {id:'canal',n:'Canal en U para guía',r:'Canal de 30 × 20 mm en pasadas contiguas',
+  d:'El canal en U aloja una regla o una barra que se desliza, por ejemplo en una guía de corte o en un tope ajustable. Como el canal es más ancho que la fresa de disco, se maquina en tres pasadas contiguas desplazando la mesa en dirección transversal.\n\nCada pasada se traslapa ligeramente con la anterior para que el fondo quede continuo. El ancho final resulta de la suma del ancho de la fresa y los desplazamientos transversales.',
+  et:['Aproximación al costado izquierdo del canal','Pasada 1 · ap 20 mm','Pasada 2 · centro del canal','Pasada 3 · costado derecho','Retiro'],
+  datos:[['Material','Bloque de acero A36 de 140 × 60 × 50 mm'],['Herramienta','Fresa de disco de tres cortes Ø100 × 10 mm'],['Velocidad','≈ 95 RPM'],['Avance','vf = 50 mm/min'],['Medida del canal','30 mm de ancho × 20 mm de profundidad'],['Tolerancia del ancho','±0.1 mm']],
+  a:{k:'bloque',pieza:PH,sujecion:'prensa',h0:'disco',herr:{disco:{R:50,w:10,N:24}},giro:-5,p0:[-150,130,-10],cam:{t:[0,40,0],d:380,dir:[.6,.5,.62]},
+   mov:[{e:0,s:'Aproximación al costado del canal (Z = −10 mm)'},['r',-130,80,-10],
+    {e:1,s:'Pasada 1 · ap 20 mm · vf 50 mm/min'},['f',135,80,-10,26],['r',135,130,-10],['r',-130,130,0],['r',-130,80,0],
+    {e:2,s:'Pasada 2 · centro del canal'},['f',135,80,0,26],['r',135,130,0],['r',-130,130,10],['r',-130,80,10],
+    {e:3,s:'Pasada 3 · costado derecho'},['f',135,80,10,26],
+    {e:4,s:'Retiro · canal terminado'},['r',135,130,10],['r',300,150,0]]}},
+ {id:'rebaje',n:'Rebaje de asiento en un extremo',r:'Escalón de 25 mm con fresa cilíndrica',
+  d:'El rebaje en un extremo forma un asiento donde se apoya y atornilla otra pieza, como en una unión a media madera entre dos barras. Se maquina con la fresa cilíndrica, que corta con los dientes de su periferia a todo lo ancho de la pieza.\n\nLa mesa avanza solo hasta la longitud del asiento; el radio de la fresa deja un pequeño acuerdo curvo al final del escalón, que reduce la concentración de esfuerzos en la esquina.',
+  et:['Aproximación al extremo de la pieza','Desbaste · ap 15 mm','Regreso y bajada de la consola','Acabado a 25 mm de profundidad','Retiro'],
+  datos:[['Material','Barra de acero de 140 × 60 × 50 mm'],['Herramienta','Fresa cilíndrica Ø80 × 80 mm de dientes helicoidales'],['Velocidad','Vc = 25 m/min → ≈ 100 RPM'],['Avance','vf = 80 mm/min en desbaste; 50 mm/min en acabado'],['Medida del rebaje','25 mm de profundidad × 70 mm de longitud'],['Uso','Unión a media madera con otra barra igual']],
+  a:{k:'bloque',pieza:PH,sujecion:'prensa',h0:'cilindrica',herr:{cilindrica:{R:40,w:80}},giro:-5,p0:[-140,120,0],cam:{t:[-20,40,0],d:400,dir:[.6,.45,.66]},
+   mov:[{e:0,s:'Aproximación al extremo izquierdo'},['r',-125,75,0],
+    {e:1,s:'Desbaste · ap 15 mm · vf 80 mm/min'},['f',-35,75,0,20],
+    {e:2,s:'Regreso de la mesa y bajada de la consola'},['r',-35,100,0],['r',-125,100,0],['r',-125,65,0],
+    {e:3,s:'Acabado a 25 mm de profundidad'},['f',-35,65,0,16],
+    {e:4,s:'Retiro · rebaje terminado'},['r',-35,130,0]]}}];
+
+/* ================= TALADRO DE COLUMNA ================= */
+const PL={X:120,Z:70,H:25};
+const punto=(x,z)=>[['r',x,3,z],['f',x,-2.2,z,2.5],['r',x,8,z]];
+const barreno=(x,z,p)=>[['r',x,3,z],['f',x,-p/2,z,4],['r',x,4,z],['r',x,-p/2+1,z],['f',x,-p,z,4],['r',x,10,z]];
+T('taladro_col').trabIntro='Trabajos sencillos y comunes en el taladro de columna: barrenos para tornillos, roscas y avellanados en placas de montaje.';
+T('taladro_col').trab=[
+ {id:'placa4',n:'Placa de montaje con 4 barrenos',r:'Patrón rectangular de 80 × 40 mm',
+  d:'Una placa de montaje con cuatro barrenos permite fijar un motor, una chumacera o un soporte con tornillos. Primero se puntean los cuatro centros marcados con el trazado, para que la broca entre exactamente en su lugar, y después se taladra cada barreno.\n\nPuntear primero evita que la broca «camine» sobre la superficie al iniciar el corte; así la distancia entre barrenos coincide con la de los agujeros de la pieza que se va a montar.',
+  et:['Punteado de los cuatro centros','Cambio a broca Ø8 mm','Taladrado de los cuatro barrenos con picoteo','Retiro: placa terminada'],
+  datos:[['Material','Placa de acero A36 de 120 × 70 × 25 mm'],['Herramientas','Broca de puntear 90° Ø8 y broca helicoidal HSS Ø8 mm'],['Velocidad','Vc = 25 m/min → ≈ 1 000 RPM con broca Ø8'],['Avance','0.12 mm/rev'],['Patrón','4 barrenos Ø8 a 80 × 40 mm entre centros'],['Profundidad','20 mm']],
+  a:{k:'taladro',pieza:Object.assign({agujeros:[{x:-40,z:-20},{x:40,z:-20},{x:40,z:20},{x:-40,z:20}]},PL),h0:'puntear',herr:{puntear:{R:4,ang:90},broca:{R:4,ang:118,lf:50}},p0:[-40,40,-20],cam:{t:[0,-4,0],d:270,dir:[.3,.66,.69]},
+   mov:[{e:0,s:'Punteado de los cuatro centros'}].concat(punto(-40,-20),punto(40,-20),punto(40,20),punto(-40,20),
+    [{e:1,s:'Cambio a broca Ø8 mm',h:'broca'},['r',-40,40,-20],['w',.8],
+     {e:2,s:'Barreno 1 de 4 · picoteo · 0.12 mm/rev'}],barreno(-40,-20,20),[{e:2,s:'Barreno 2 de 4'}],barreno(40,-20,20),[{e:2,s:'Barreno 3 de 4'}],barreno(40,20,20),[{e:2,s:'Barreno 4 de 4'}],barreno(-40,20,20),
+    [{e:3,s:'Retiro del husillo · placa terminada'},['r',-40,40,20],['r',0,70,-70]])}},
+ {id:'rosca_m12',n:'Barreno roscado M12',r:'Punteado, broca Ø10.2, chaflán y machuelo',
+  d:'Para fijar un tornillo M12 directamente en una pieza se fabrica un barreno roscado. La broca del diámetro de machuelo (10.2 mm para M12) deja el material justo para que el machuelo forme el filete; el chaflán de entrada guía al machuelo y protege el primer hilo.\n\nEl machuelo se introduce a baja velocidad, avanzando un paso por vuelta; al llegar al fondo se invierte el giro y sale por el mismo filete.',
+  et:['Punteado del centro','Taladrado Ø10.2 mm','Chaflán de entrada a 90°','Roscado con machuelo M12 × 1.75','Inversión del giro y retiro'],
+  datos:[['Material','Placa de acero A36'],['Herramientas','Broca de puntear 90°, broca HSS Ø10.2, avellanador 90° y machuelo M12 × 1.75'],['Velocidades','Taladrado ≈ 750 RPM; machueleado ≈ 120 RPM'],['Avance del machuelo','1.75 mm por revolución (igual al paso)'],['Profundidad roscada','18 mm útiles'],['Control','Calibre tapón M12 6H pasa/no pasa']],
+  a:{k:'taladro',pieza:Object.assign({agujeros:[{x:0,z:0}]},PL),h0:'puntear',herr:{puntear:{R:5,ang:90},broca:{R:5.1,ang:118,lf:60},avellanar:{R:6.6},machuelo:{R:6,paso:1.75}},p0:[0,40,0],cam:{t:[0,-6,0],d:170,dir:[.3,.62,.73]},
+   mov:[{e:0,s:'Punteado del centro'},['r',0,3,0],['f',0,-2.5,0,2],['r',0,30,0],
+    {e:1,s:'Taladrado Ø10.2 mm con picoteo',h:'broca'},['w',.6]].concat(barreno(0,0,22),
+    [{e:2,s:'Chaflán de entrada a 90°',h:'avellanar'},['r',0,30,0],['r',0,8,0],['f',0,-6.6,0,2],['r',0,30,0],
+     {e:3,s:'Entrada del machuelo · 1.75 mm por revolución',h:'machuelo'},['r',0,3,0],['f',0,-2,0,1.2,{giro:-4.3}],{e:3,s:'Roscado hasta 18 mm'},['f',0,-18,0,1.2,{giro:-4.3}],
+     {e:4,s:'Inversión del giro y salida por el filete'},['w',.6],['f',0,3,0,1.6,{giro:5.7}],['r',0,40,0]])}},
+ {id:'avellanados',n:'Barrenos avellanados para tornillo de cabeza plana',r:'Dos barrenos Ø6.6 con avellanado 90°',
+  d:'Los tornillos de cabeza plana (avellanada) quedan al ras de la superficie cuando el barreno tiene un cono de 90° del diámetro de la cabeza. Se usan en placas guía, tapas y escuadras donde la cabeza del tornillo no debe sobresalir.\n\nCada barreno se puntea, se taladra al diámetro de paso del tornillo y se avellana hasta que el diámetro del cono iguala al de la cabeza; la profundidad se controla con el tope del husillo.',
+  et:['Punteado de los dos centros','Taladrado Ø6.6 mm (paso para M6)','Avellanado a 90° hasta Ø12.4','Retiro'],
+  datos:[['Material','Placa de aluminio 6061 de 120 × 70 × 25 mm'],['Tornillo','M6 de cabeza plana ISO 10642 (cabeza Ø12)'],['Herramientas','Broca de puntear 90°, broca HSS Ø6.6 y avellanador de 3 filos 90°'],['Velocidades','Taladrado ≈ 2 000 RPM; avellanado ≈ 500 RPM'],['Diámetro del avellanado','Ø12.4 mm, controlado con el tope de profundidad']],
+  a:{k:'taladro',pieza:Object.assign({agujeros:[{x:-30,z:0},{x:30,z:0}]},PL),h0:'puntear',herr:{puntear:{R:3.3,ang:90},broca:{R:3.3,ang:118,lf:45},avellanar:{R:6.2}},p0:[-30,40,0],cam:{t:[0,-4,0],d:220,dir:[.3,.66,.69]},
+   mov:[{e:0,s:'Punteado de los dos centros'}].concat(punto(-30,0),punto(30,0),
+    [{e:1,s:'Taladrado Ø6.6 mm · barreno 1',h:'broca'},['r',30,40,0],['r',-30,40,0]],barreno(-30,0,20),[{e:1,s:'Taladrado Ø6.6 mm · barreno 2'}],barreno(30,0,20),
+    [{e:2,s:'Avellanado a 90° · barreno 2',h:'avellanar'},['r',30,30,0],['r',30,6,0],['f',30,-6.2,0,2],['w',.5],['r',30,30,0],
+     {e:2,s:'Avellanado a 90° · barreno 1'},['r',-30,30,0],['r',-30,6,0],['f',-30,-6.2,0,2],['w',.5],
+     {e:3,s:'Retiro · barrenos listos para los tornillos'},['r',-30,40,0]])}}];
+
+/* ================= RECTIFICADORA PLANA ================= */
+const PR={X:160,Z:100,H:30,st:0};
+const rugoso=dentro=>B=>{for(let j=0;j<B.nz;j++)for(let i=0;i<B.nx;i++){const x=B.x0+i*B.dx,z=B.z0+j*B.dx,k=j*B.nx+i;B.h[k]=dentro(x,z)?30+.12+.12*Math.sin(x*.9+z*.4)*Math.sin(z*1.3-x*.2):0;B.F.set(k,0)}B.sucio=B.tsuc=true};
+const vaiven=(ys,v)=>{const m=[];ys.forEach((y,i)=>{m.push({e:i===ys.length-1?2:1,s:i===ys.length-1?'Chispeo final sin bajada':'Pasada '+(i+1)+' · bajada de '+(i?'0.02':'0.05')+' mm'});m.push(['r',i%2?260:-260,y,0]);m.push(['f',i%2?-260:260,y,0,v])});return m};
+const RP=(pre,cam,txt0)=>({k:'bloque',pieza:PR,sujecion:'magnetico',h0:'segmentos',herr:{segmentos:{Ro:150,Ri:105,h:40}},chispas:true,pre,p0:[-260,70,0],cam,
+ mov:[{e:0,s:txt0},['r',-260,30.5,0],['w',.6]].concat(vaiven([30.18,30.08,30,30],95),[{e:3,s:'Retiro del cabezal'},['r',260,80,0]])});
+T('rect_plana').trabIntro='Trabajos sencillos de acabado en la rectificadora plana: piezas que necesitan caras planas, paralelas y con medida exacta. Observa cómo la superficie áspera queda lisa y brillante tras las pasadas.';
+T('rect_plana').trab=[
+ {id:'paralelas',n:'Par de paralelas de taller',r:'Dos barras con la misma altura exacta',
+  d:'Las paralelas son barras de acero templado que se colocan por pares bajo la pieza en la prensa para elevarla y mantenerla paralela a la mesa. Las dos deben tener exactamente la misma altura, por eso se rectifican juntas en la misma pasada.\n\nSe colocan sobre el plato magnético atravesando varios polos, se rectifica una cara hasta limpiarla por completo, se invierten y se rectifica la cara opuesta hasta la medida final.',
+  et:['Paralelas sobre el plato magnético','Pasadas de rectificado con bajadas pequeñas','Chispeo final','Retiro'],
+  datos:[['Piezas','2 paralelas de acero templado de 160 × 10 × 30 mm'],['Muela','Segmentos de óxido de aluminio A46 en cabezal de copa'],['Bajada por pasada','0.05 mm en la primera; 0.02 mm después'],['Altura final','30.000 mm ±0.003 mm iguales en el par'],['Paralelismo','≤ 0.003 mm en toda la longitud']],
+  a:RP(rugoso((x,z)=>Math.abs(x)<=80&&(Math.abs(z+25)<=5||Math.abs(z-25)<=5)),{t:[0,10,0],d:600,dir:[.3,.5,.81]},'Par de paralelas sobre el plato magnético')},
+ {id:'matriz',n:'Placa de matriz',r:'Cara de corte plana y lisa',
+  d:'La placa de matriz es la pieza de un troquel sobre la que corta el punzón. Su cara de trabajo debe quedar plana, lisa y paralela a la base para que el corte sea limpio y el desgaste uniforme. Después del tratamiento térmico solo la rectificadora puede darle esa medida y acabado.\n\nLa pieza se apoya en el plato magnético, la muela elimina la deformación del temple en varias pasadas y el chispeo final deja la superficie con acabado fino.',
+  et:['Placa sobre el plato magnético','Pasadas de rectificado','Chispeo final','Retiro'],
+  datos:[['Pieza','Placa de acero D2 templado (60 HRC) de 80 × 60 × 30 mm'],['Muela','Segmentos de óxido de aluminio blanco A60'],['Sobrematerial','0.2 mm para eliminar la deformación del temple'],['Rugosidad','Ra ≈ 0.4 µm'],['Planitud','≤ 0.005 mm']],
+  a:RP(rugoso((x,z)=>Math.abs(x)<=40&&Math.abs(z)<=30),{t:[0,14,0],d:520,dir:[.3,.5,.81]},'Placa de matriz sobre el plato magnético')},
+ {id:'arandelas',n:'Lote de arandelas de ajuste',r:'Seis calzas redondas al mismo espesor',
+  d:'Las arandelas de ajuste (calzas) se colocan entre dos piezas para corregir una holgura o ajustar una altura con precisión de centésimas de milímetro. Se rectifican en lote para que todas tengan exactamente el mismo espesor.\n\nComo son pequeñas, se rodean con barras de tope sobre el plato magnético para que el empuje de la muela no las desplace; después se invierten y se rectifica la otra cara.',
+  et:['Lote de arandelas sobre el plato magnético','Pasadas de rectificado','Chispeo final','Retiro'],
+  datos:[['Piezas','6 arandelas de acero de Ø34 × Ø14 mm'],['Bajada por pasada','0.02 mm'],['Espesor final','Igual en todo el lote: ±0.005 mm'],['Paralelismo','≤ 0.005 mm tras rectificar ambas caras'],['Refrigerante','Emulsión al 4 % con filtro magnético']],
+  a:RP(rugoso((x,z)=>[-50,0,50].some(cx=>[-25,25].some(cz=>{const d=Math.hypot(x-cx,z-cz);return d<=17&&d>=7}))),{t:[0,12,0],d:560,dir:[.3,.55,.78]},'Lote de seis arandelas sobre el plato magnético')}];
+
+/* ================= RECTIFICADORA CILÍNDRICA ================= */
+const BC={k:'torno',L:160,D:30,st:1,puntos:true,h0:'muela',herr:{muela:{Rw:120,w:30}},chispas:true,w:Math.PI*2*.9};
+T('rect_cil').trabIntro='Trabajos sencillos de acabado en la rectificadora cilíndrica: diámetros de ejes y pernos que deben ajustar con precisión en un rodamiento, un buje o un barreno.';
+T('rect_cil').trab=[
+ {id:'pasador',n:'Pasador guía escalonado',r:'Dos diámetros rectificados entre puntos',
+  d:'El pasador guía alinea las dos mitades de un molde o de un dispositivo. Su diámetro mayor se ajusta a presión en una placa y el menor entra en un buje con holgura mínima, por eso ambos se rectifican entre puntos en la misma sujeción para que queden concéntricos.\n\nCada diámetro se rectifica con pasadas longitudinales de vaivén y penetraciones de centésimas; entre un diámetro y otro la muela se retira y se reposiciona frente al siguiente escalón.',
+  et:['Aproximación al diámetro mayor','Rectificado longitudinal del diámetro mayor','Cambio al diámetro menor','Rectificado longitudinal del diámetro menor','Retiro de la muela'],
+  datos:[['Pieza','Pasador de acero AISI 4140 templado, Ø30 y Ø20 mm'],['Muela','Óxido de aluminio A60K, Ø240 × 30 mm'],['Velocidades','Muela 30 m/s; pieza ≈ 150 RPM'],['Penetración','0.01 mm por pasada en diámetro'],['Tolerancias','Ø30 m6 y Ø20 g6 (±0.008 mm)'],['Concentricidad','≤ 0.005 mm entre ambos diámetros']],
+  a:Object.assign({},BC,{pre:P=>{for(let i=0;i<P.n;i++){const x=P.X(i);P.ro[i]=x<85?10.1:15.1}P.sucio=true},p0:[100,30],cam:{t:[85,0,-10],d:380,dir:[.2,.52,.83]},
+   mov:[{e:0,s:'Aproximación al diámetro mayor'},['r',100,15.3],['r',100,15.05],
+    {e:1,s:'Pasada 1 · penetración 0.01 mm'},['f',145,15.05,20],['r',145,15.02],{e:1,s:'Pasada 2'},['f',100,15.02,20],['r',100,15],{e:1,s:'Pasada 3 y chispeo'},['f',145,15,20],['f',100,15,20],
+    {e:2,s:'Retiro y cambio al diámetro menor'},['r',100,19],['r',55,19],['r',55,10.3],['r',55,10.05],
+    {e:3,s:'Pasada 1 · diámetro menor'},['f',30,10.05,18],['r',30,10.02],{e:3,s:'Pasada 2'},['f',70,10.02,18],['r',70,10],{e:3,s:'Pasada 3 y chispeo'},['f',30,10,18],['f',70,10,18],
+    {e:4,s:'Retiro de la muela · pasador terminado'},['r',70,20]]})},
+ {id:'asientos',n:'Eje con dos asientos de rodamiento',r:'Penetración directa en cada asiento',
+  d:'Un eje que gira sobre dos rodamientos necesita que sus asientos tengan el diámetro exacto para el ajuste del anillo interior. Como cada asiento es más angosto que la muela, se rectifica por penetración: la muela entra en dirección radial sin desplazarse a lo largo del eje.\n\nAl terminar el primer asiento la mesa se desplaza hasta el segundo, y la muela repite la penetración y el chispeo. Rectificar ambos en la misma sujeción garantiza que queden alineados.',
+  et:['Posicionado frente al primer asiento','Penetración radial y chispeo del primer asiento','Desplazamiento de la mesa al segundo asiento','Penetración radial y chispeo del segundo asiento','Retiro'],
+  datos:[['Pieza','Eje de acero AISI 1045 templado por inducción'],['Asientos','Ø30 k5 × 25 mm de ancho, para rodamiento 6206'],['Muela','A60K Ø240 × 30 mm'],['Velocidad de penetración','≈ 0.5 mm/min radial'],['Chispeo','2 s sin avance en cada asiento'],['Coaxialidad entre asientos','≤ 0.005 mm']],
+  a:Object.assign({},BC,{pre:P=>{for(let i=0;i<P.n;i++){const x=P.X(i);P.ro[i]=(x>=35&&x<=60)||(x>=110&&x<=135)?15.15:13}P.sucio=true},p0:[47.5,30],cam:{t:[85,0,-10],d:380,dir:[.2,.5,.84]},
+   mov:[{e:0,s:'Posicionado frente al primer asiento'},['r',47.5,15.4],
+    {e:1,s:'Penetración radial continua'},['f',47.5,15,.05],['w',1.6],
+    {e:2,s:'Retiro y desplazamiento de la mesa al segundo asiento'},['r',47.5,18],['r',122.5,18],['r',122.5,15.4],
+    {e:3,s:'Penetración radial y chispeo del segundo asiento'},['f',122.5,15,.05],['w',1.6],
+    {e:4,s:'Retiro rápido · eje terminado'},['r',122.5,20]]})},
+ {id:'conico',n:'Perno con punta cónica de centrado',r:'Cilindro y cono en la misma sujeción',
+  d:'El perno con punta cónica se usa para centrar una pieza sobre otra, por ejemplo en dispositivos de inspección o en matrices. Se rectifica primero la parte cilíndrica con pasadas longitudinales y después la punta cónica girando la mesa al semiángulo del cono.\n\nAl rectificar ambas superficies sin soltar la pieza de los puntos, el cono queda coaxial con el cilindro, que es lo que asegura un centrado exacto.',
+  et:['Aproximación a la parte cilíndrica','Rectificado longitudinal del cilindro','Giro de la mesa al semiángulo del cono','Pasadas cónicas de acabado','Retiro'],
+  datos:[['Pieza','Perno de acero AISI O1 templado, Ø30 mm'],['Cono','Semiángulo 2.86° (conicidad 1:10)'],['Muela','A60K Ø240 × 30 mm'],['Penetración','0.01 mm por pasada'],['Control','Cono verificado con azul de Prusia en un anillo patrón']],
+  a:Object.assign({},BC,{pre:P=>{for(let i=0;i<P.n;i++){const x=P.X(i);P.ro[i]=x<30?13:x<=100?15.08:15.06-(x-100)*.05}P.sucio=true},p0:[50,30],cam:{t:[95,0,-10],d:360,dir:[.22,.5,.84]},
+   mov:[{e:0,s:'Aproximación a la parte cilíndrica'},['r',50,15.3],['r',50,15.03],
+    {e:1,s:'Pasada longitudinal 1'},['f',85,15.03,18],['r',85,15],{e:1,s:'Pasada 2 y chispeo'},['f',50,15,18],['f',85,15,18],
+    {e:2,s:'Retiro y giro de la mesa 2.86°'},['r',85,19],['r',100,19],['w',.8],['r',100,15.02],
+    {e:3,s:'Pasada cónica de desbaste'},['f',150,15.02-50*.05,12],['r',150,15-50*.05],{e:3,s:'Pasada cónica de acabado'},['f',100,15,10],
+    {e:4,s:'Retiro · perno terminado'},['r',100,20]]})}];
+})();
+
 </script>
 <script>
 (async function(){
@@ -6049,7 +6277,7 @@ function encuadra(box,dir,k){fit();const c=box.getCenter(new V3()),r=Math.max(bo
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!vz.classList.contains('on')||!M)return;
  xp+=((expd&&MODO==='modelo'?1:0)-xp)*Math.min(1,dt*5);
  M.parts.forEach(p=>{p.userData.s.set(0,0,0);p.userData.q.identity()});
- if(MODO==='modelo')applySim(dt);else if(MODO==='ops')OPS.tick(dt);else USO.tick(dt);
+ if(MODO==='modelo')applySim(dt);else if(MODO==='ops'||MODO==='trab')OPS.tick(dt);else USO.tick(dt);
  M.parts.forEach(p=>{const u=p.userData;p.position.copy(u.b).addScaledVector(u.e,xp*EXF).add(u.s);p.quaternion.copy(u.q)});
  if(clipPlane)clipPlane.constant=xp>.01?1e6:-clipX;
  if(tgtGoal){const f=Math.min(1,dt*3.2);ctl.target.lerp(tgtGoal,f);if(posGoal)cam.position.lerp(posGoal,f);if(ctl.target.distanceTo(tgtGoal)<1e-4&&(!posGoal||cam.position.distanceTo(posGoal)<1e-4))tgtGoal=posGoal=null}
@@ -6117,10 +6345,10 @@ function allItems(){let it=[{el:$('#vn'),t:$('#vn').textContent+'.'},{el:$('#vd'
 
 /* ================= OPERACIONES ================= */
 const VELS=[.5,1,2];
-const OPS={op:null,c:null,t:0,play:false,vel:1,g:null,P:null,e:-1,
+const OPS={op:null,c:null,t:0,play:false,vel:1,g:null,P:null,e:-1,L:'ops',
  limpia(){if(this.g){if(this.g.parent)this.g.parent.remove(this.g);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}this.g=null;this.c=null;this.P=null;this.op=null;
   if(M)M.sc.visible=true;grid.visible=shPlane.visible=true;$('#hud').style.display='none';if(M&&SIMS[M.id].tipo!=='inst')$('#rd').style.display='none'},
- abre(i,auto){const t=BYID[M.id],op=t.ops[i];this.limpia();Voz.parar();this.op=op;this.i=i;this.t=0;this.e=-1;const a=op.a;
+ abre(i,auto){const t=BYID[M.id],op=t[this.L][i];this.limpia();Voz.parar();this.op=op;this.i=i;this.t=0;this.e=-1;const a=op.a;
   if(a.k==='inst'){const g=new THREE.Group();g.scale.setScalar(.001);M.sc.add(g);this.g=g;this.P=a.arma(K,g)||{};this.c=null;this.dur=a.dur;$('#rd').style.display='block';g.updateMatrixWorld(true);
    const b=new THREE.Box3();a.foco.forEach(p=>b.expandByPoint(g.localToWorld(new V3(...p))));this.caja=b;encuadra(b,a.dir||[.25,.35,1],a.k2||1.1)}
   else{const f={torno:K.escTorno,bloque:K.escBloque,taladro:K.escTaladro}[a.k],c=f(a);this.c=c;this.dur=c.dur;const s=a.esc||.02,g=new THREE.Group();g.scale.setScalar(s);g.add(c.g);
@@ -6137,16 +6365,17 @@ const OPS={op:null,c:null,t:0,play:false,vel:1,g:null,P:null,e:-1,
   const b=$('#op_bar');if(b)b.style.width=(this.t/this.dur*100).toFixed(1)+'%'},
  botones(){const p=$('#op_play');if(p){p.textContent=this.play?'⏸ Pausa':this.t>=this.dur?'↺ Repetir':'▶ Reproducir';p.classList.toggle('prim',!this.play)}$$('#po [data-vel]').forEach(b=>b.classList.toggle('on',+b.dataset.vel===this.vel))},
  render(){const t=BYID[M.id],op=this.op;
-  $('#po').innerHTML='<p class="intro">'+esc(t.opsIntro||'Selecciona una operación para ver en 3D cómo se ejecuta, con sus etapas y parámetros técnicos.')+'</p><div class="opl">'+t.ops.map((o,i)=>'<button data-op="'+i+'"'+(o===op?' class="on"':'')+'>'+esc(o.n)+'<small>'+esc(o.r)+'</small></button>').join('')+'</div>'+
+  const TB=this.L==='trab',lst=t[this.L];
+  $('#po').innerHTML='<p class="intro">'+esc(TB?(t.trabIntro||'Trabajos sencillos que se fabrican en este equipo, de principio a fin.'):(t.opsIntro||'Selecciona una operación para ver en 3D cómo se ejecuta, con sus etapas y parámetros técnicos.'))+'</p><div class="opl'+(TB?' trab':'')+'">'+lst.map((o,i)=>'<button data-op="'+i+'"'+(o===op?' class="on"':'')+'>'+esc(o.n)+'<small>'+esc(o.r)+'</small></button>').join('')+'</div>'+
    (op?'<div class="opd"><h3 id="op_n">'+esc(op.n)+'</h3><div class="ctl"><button id="op_play"></button><button id="op_rst">⟲ Reiniciar</button><div class="vel">'+VELS.map(v=>'<button data-vel="'+v+'">'+v+'×</button>').join('')+'</div></div>'+
-    '<div class="barra"><i id="op_bar"></i></div><div class="row"><button class="voz" id="op_voz">🔊 Escuchar la operación</button></div>'+
+    '<div class="barra"><i id="op_bar"></i></div><div class="row"><button class="voz" id="op_voz">🔊 Escuchar '+(TB?'el trabajo':'la operación')+'</button></div>'+
     (op.a.k==='inst'?'<div class="lect" id="op_lect"></div>':'')+
     String(op.d).split(/\n{2,}/).map(x=>'<p class="opx">'+esc(x)+'</p>').join('')+
-    '<h4>Etapas</h4><ol class="etp">'+op.et.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
-    '<h4>Parámetros técnicos</h4><dl>'+op.datos.map(x=>'<div class="dp"><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>').join('')+'</dl></div>':'');
+    '<h4>'+(TB?'Secuencia de fabricación':'Etapas')+'</h4><ol class="etp">'+op.et.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+    '<h4>'+(TB?'Datos del trabajo':'Parámetros técnicos')+'</h4><dl>'+op.datos.map(x=>'<div class="dp"><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>').join('')+'</dl></div>':'');
   this.botones()},
- items(){const op=this.op,it=[{el:$('#op_n'),t:'Operación: '+op.n+'.'}];$$('#po p.opx').forEach(p=>it.push({el:p,t:p.textContent}));
-  $$('#po ol.etp li').forEach((li,j)=>it.push({el:li,t:'Etapa '+(j+1)+'. '+li.textContent}));$$('#po .opd .dp').forEach(d=>it.push({el:d,t:d.querySelector('dt').textContent+': '+d.querySelector('dd').textContent+'.'}));return it}};
+ items(){const op=this.op,it=[{el:$('#op_n'),t:(this.L==='trab'?'Trabajo: ':'Operación: ')+op.n+'.'}];$$('#po p.opx').forEach(p=>it.push({el:p,t:p.textContent}));
+  $$('#po ol.etp li').forEach((li,j)=>it.push({el:li,t:(this.L==='trab'?'Paso ':'Etapa ')+(j+1)+'. '+li.textContent}));$$('#po .opd .dp').forEach(d=>it.push({el:d,t:d.querySelector('dt').textContent+': '+d.querySelector('dd').textContent+'.'}));return it}};
 $('#po').addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(b){OPS.abre(+b.dataset.op);return}
  if(e.target.closest('#op_play')){if(OPS.t>=OPS.dur){OPS.abre(OPS.i);return}OPS.play=!OPS.play;OPS.botones();return}
  if(e.target.closest('#op_rst')){OPS.abre(OPS.i);return}
@@ -6186,10 +6415,10 @@ $('#pu').addEventListener('change',e=>{if(e.target.id==='u_narr'){LS.set('narr',
 /* ---------- Cambio de modo ---------- */
 function modo(md){if(!M)return;Voz.parar();clearTimeout(USO.to);USO.play=false;OPS.limpia();USO.limpia();
  if(MODO==='modelo'&&md!=='modelo'){if(expd)setExp(false);if(simOn)toggleSim(false);if(auto)toggleAuto(false)}
- MODO=md;$$('.modos button').forEach(b=>b.classList.toggle('on',b.dataset.md===md));$('#pm').hidden=md!=='modelo';$('#po').hidden=md!=='ops';$('#pu').hidden=md!=='uso';
- const s=SIMS[M.id];$('#hint').textContent=md==='modelo'?'Arrastra para girar · rueda o pellizco para zoom · selecciona el modelo para desglosarlo · selecciona una pieza para consultar su ficha':md==='ops'?'Arrastra para girar alrededor de la zona de trabajo · rueda o pellizco para acercarte':'Las piezas que intervienen en cada paso se resaltan en naranja';
+ MODO=md;$$('.modos button').forEach(b=>b.classList.toggle('on',b.dataset.md===md));$('#pm').hidden=md!=='modelo';$('#po').hidden=md!=='ops'&&md!=='trab';$('#pu').hidden=md!=='uso';
+ const s=SIMS[M.id];$('#hint').textContent=md==='modelo'?'Arrastra para girar · rueda o pellizco para zoom · selecciona el modelo para desglosarlo · selecciona una pieza para consultar su ficha':md==='ops'||md==='trab'?'Arrastra para girar alrededor de la zona de trabajo · rueda o pellizco para acercarte':'Las piezas que intervienen en cada paso se resaltan en naranja';
  if(md==='modelo'){$('#rd').style.display=s.tipo==='inst'?'block':'none';if(s.tipo==='inst'){val=s.ini;$('#simr').value=val;showRead()}resetView();ctl.autoRotate=!RM}
- else if(md==='ops'){OPS.render();OPS.abre(0,true)}
+ else if(md==='ops'||md==='trab'){OPS.L=md;OPS.render();OPS.abre(0,true)}
  else{USO.render();USO.abre(0,false)}
  $('#sp').scrollTop=0}
 $$('.modos button').forEach(b=>b.onclick=()=>modo(b.dataset.md));
@@ -6200,6 +6429,7 @@ function show(id){const MM=MOD[id];if(!MM)return;if(!R)init();Voz.parar();vz.sty
  $('#ph').innerHTML='<small id="vc">'+esc(t.c)+'</small><h2 id="vn">'+esc(t.n)+'</h2><p id="vd">'+esc(t.d)+'</p>';$('#secs').innerHTML=secsHTML(t);
  $('#lb').innerHTML='';M.parts.forEach((p,k)=>{const d=document.createElement('div');d.className='lab';d.textContent=p.userData.nombre;d.onclick=()=>choose(k,true);p.userData.l=d;$('#lb').appendChild(d)});
  $('#pl').innerHTML=M.parts.map((p,k)=>'<button data-k="'+k+'">'+esc(p.userData.nombre)+'</button>').join('');
+ $('.modos').classList.toggle('c4',!!(t.trab&&t.trab.length));$('.modos [data-md=trab]').hidden=!(t.trab&&t.trab.length);
  setupSim();info();MODO='';modo('modelo')}
 
 cv.onpointerdown=e=>dn=[e.clientX,e.clientY];
@@ -6211,7 +6441,8 @@ cv.onpointerup=e=>{if(MODO!=='modelo'||!dn||!M||Math.hypot(e.clientX-dn[0],e.cli
 /* ---------- Páginas ---------- */
 function tab(n){last=n;Voz.parar();const was=vz.classList.contains('on');vz.classList.remove('on');if(M&&was){OPS.limpia();USO.limpia();clearTimeout(USO.to);USO.play=false;if(simOn)toggleSim(false);if(auto)toggleAuto(false)}
  $$('.tab').forEach(e=>e.classList.toggle('on',e.id==n));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));scrollTo(0,0)}
-const card=(t,x)=>'<div class="card" data-id="'+t.id+'" tabindex="0" role="button" aria-label="Ver '+esc(t.n)+'"><img src="'+MOD[t.id].img+'" alt="'+esc(t.n)+'"><div class="ci"><small>'+esc(t.c)+'</small><h3>'+esc(t.n)+'</h3><p>'+esc(t.d)+'</p>'+(x||'')+'</div></div>';
+const esM=t=>t.c!=='Instrumentos de medición',ICO=c=>c==='Instrumentos de medición'?'📏':'⚙️';
+const card=(t,x)=>'<div class="card" data-id="'+t.id+'" data-tag="'+(t.trab&&t.trab.length?'3D · operaciones · trabajos · paso a paso':'3D · operaciones · paso a paso')+'" tabindex="0" role="button" aria-label="Ver '+esc(t.n)+'"><img src="'+MOD[t.id].img+'" alt="'+esc(t.n)+'"><div class="ci"><small class="'+(esM(t)?'m':'i')+'">'+ICO(t.c)+' '+esc(t.c)+'</small><h3>'+esc(t.n)+'</h3><p>'+esc(t.d)+'</p>'+(x||'')+'</div></div>';
 let fcat='';const SW='de la el con para y un una los las del en que por al se'.split(' ');
 const sw=s=>nz(s).replace(/[^a-z0-9]+/g,' ').split(' ').filter(Boolean).map(w=>w.replace(/(es|s)$/,''));
 const GL=(()=>{const G={};const add=(k,d,id)=>{const key=nz(k);if(!G[key])G[key]={k,d,eq:[]};if(id&&!G[key].eq.includes(id))G[key].eq.push(id)};
@@ -6224,11 +6455,11 @@ function glosario(){const q=nz($('#gq').value.trim());let h='',L='';
  $('#gl').innerHTML=h||'<p class="mut" style="margin-top:14px">No hay términos con ese texto.</p>'}
 const secText=t=>t.secs.map(s=>s[0]+' '+(s[1]==='p'?s[2]:(s[1]==='ul'||s[1]==='ol')?s[2].join(' '):s[2].map(x=>x.join(' ')).join(' '))).join(' ');
 function find(){const qs=sw($('#q').value).filter(w=>(w.length>1||/\d/.test(w))&&!SW.includes(w)),r=[];
- CAT.forEach((t,i)=>{if(fcat&&t.c!==fcat)return;const pn=Object.keys(t.p),gk=[];t.secs.forEach(s=>{if(s[1]==='glos')s[2].forEach(x=>gk.push(x[0]))});const on=t.ops.map(o=>o.n);
-  const F=[[t.n,8],[t.k||'',5],[t.c,3],[on.join(' '),3],[pn.join(' '),2.5],[gk.join(' '),2],[t.d+' '+secText(t)+' '+t.uso.map(u=>u.t).join(' '),1]].map(a=>[sw(a[0]),a[1]]);let sc=0;
+ CAT.forEach((t,i)=>{if(fcat&&t.c!==fcat)return;const pn=Object.keys(t.p),gk=[];t.secs.forEach(s=>{if(s[1]==='glos')s[2].forEach(x=>gk.push(x[0]))});const on=t.ops.map(o=>o.n),tn=(t.trab||[]).map(o=>o.n);
+  const F=[[t.n,8],[t.k||'',5],[t.c,3],[on.join(' '),3],[tn.join(' '),3],[pn.join(' '),2.5],[gk.join(' '),2],[t.d+' '+secText(t)+' '+t.uso.map(u=>u.t).join(' '),1]].map(a=>[sw(a[0]),a[1]]);let sc=0;
   for(const q of qs){let b=0;F.forEach(([ws,v])=>ws.forEach(w=>{const m=w==q?v*2:w.startsWith(q)?v*1.4:q.length>3&&w.includes(q)?v*.6:0;if(m>b)b=m}));if(!b){sc=-1;break}sc+=b}
-  if(sc<0)return;const hit=a=>qs.length?a.filter(p=>sw(p).some(w=>qs.some(q=>w.startsWith(q)))):[],pp=hit(pn),oo=hit(on),inName=sw(t.n).some(w=>qs.some(q=>w.startsWith(q)));
-  r.push([sc,i,(oo.length&&!inName?'<em>Operación: '+esc(oo.join(', '))+'</em>':'')+(pp.length&&!inName?'<em>Incluye: '+esc(pp.join(', '))+'</em>':'')])});
+  if(sc<0)return;const hit=a=>qs.length?a.filter(p=>sw(p).some(w=>qs.some(q=>w.startsWith(q)))):[],pp=hit(pn),oo=hit(on),tt=hit(tn),inName=sw(t.n).some(w=>qs.some(q=>w.startsWith(q)));
+  r.push([sc,i,(oo.length&&!inName?'<em>Operación: '+esc(oo.join(', '))+'</em>':'')+(tt.length&&!inName?'<em>Trabajo: '+esc(tt.join(', '))+'</em>':'')+(pp.length&&!inName?'<em>Incluye: '+esc(pp.join(', '))+'</em>':'')])});
  r.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
  const gd=qs.filter(q=>q.length>2).length?GL.map((g,j)=>[g,j]).filter(([g])=>{const ks=sw(g.k);return qs.some(q=>q.length>2&&ks.some(w=>w.startsWith(q)))}).slice(0,3):[];
  $('#gdef').innerHTML=gd.map(([g,j])=>gtHTML(g,j)).join('');
@@ -6241,8 +6472,13 @@ function paginas(){const S_=SITIO,imgs=['torno','micro_ext','fresa_v'].filter(id
  $('#catH').innerHTML='<h2 class="sec">'+esc(S_.catT)+'</h2><p class="mut">'+esc(S_.catS)+'</p>';
  $('#busH').innerHTML='<h2 class="sec">'+esc(S_.busT)+'</h2><p class="mut">'+esc(S_.busS)+'</p>';
  $('#gloH').innerHTML='<h2 class="sec">'+esc(S_.gloT)+'</h2><p class="mut">'+esc(S_.gloS)+'</p>';
- $('#pie').textContent=S_.pie;$('#grid').innerHTML=CAT.map(t=>card(t)).join('');
- $('#chips').innerHTML=[...new Set(CAT.map(t=>t.c))].map(c=>'<button>'+esc(c)+'</button>').join('');find();glosario()}
+ $('#pie').textContent=S_.pie;$('#chipsC').innerHTML=chipsHTML(fcatC);catalogo();
+ $('#chips').innerHTML=chipsHTML(fcat);find();glosario()}
+/* etiquetas de tipo de equipo: Todos · Máquinas-herramienta · Instrumentos de medición */
+let fcatC='';const CATS=()=>[...new Set(CAT.map(t=>t.c))];
+const chipsHTML=sel=>[['','Todos',CAT.length]].concat(CATS().map(c=>[c,ICO(c)+' '+c,CAT.filter(t=>t.c===c).length])).map(([c,l,n])=>'<button data-c="'+esc(c)+'"'+(c===sel?' class="on"':'')+' aria-pressed="'+(c===sel)+'">'+esc(l)+'<span class="n">'+n+'</span></button>').join('');
+function catalogo(){$('#grid').innerHTML=CATS().filter(c=>!fcatC||c===fcatC).map(c=>{const L=CAT.filter(t=>t.c===c);
+  return '<h3 class="grp"><span class="ic">'+ICO(c)+'</span>'+esc(c)+' <small>'+L.length+' equipos</small></h3><div class="grid">'+L.map(t=>card(t)).join('')+'</div>'}).join('')}
 
 /* ---------- Arranque ---------- */
 const MOD={};
@@ -6258,7 +6494,8 @@ const open=e=>{const a=e.target.closest('[data-id]');if(a&&!e.target.closest('.v
 ['#grid','#res'].forEach(s=>{$(s).onclick=open;$(s).onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();show(e.target.dataset.id)}}});
 const gvoz=e=>{const b=e.target.closest('[data-gv]');if(b){const g=GL[+b.dataset.gv],box=b.closest('.gt');Voz.leer([{el:box.querySelector('h3'),t:g.k+'.'},{el:box.querySelector('p'),t:g.d}],b);return}const a=e.target.closest('.en a');if(a)show(a.dataset.id)};
 $('#gl').onclick=gvoz;$('#gdef').onclick=gvoz;$('#gq').oninput=glosario;
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;fcat=fcat==b.textContent?'':b.textContent;$$('#chips button').forEach(x=>x.classList.toggle('on',x.textContent==fcat));find()};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;fcat=b.dataset.c;$$('#chips button').forEach(x=>{x.classList.toggle('on',x.dataset.c===fcat);x.setAttribute('aria-pressed',x.dataset.c===fcat)});find()};
+$('#chipsC').onclick=e=>{const b=e.target.closest('button');if(!b)return;fcatC=b.dataset.c;$$('#chipsC button').forEach(x=>{x.classList.toggle('on',x.dataset.c===fcatC);x.setAttribute('aria-pressed',x.dataset.c===fcatC)});catalogo()};
 $('#q').oninput=find;$('#back').onclick=()=>tab(last);
 $('#bx').onclick=()=>setExp(!expd);$('#bs').onclick=()=>toggleSim();
 $('#leer').onclick=()=>Voz.leer(allItems(),$('#leer'));
@@ -6267,7 +6504,7 @@ $('#simauto').onclick=()=>toggleAuto();
 $('#simv').onclick=()=>Voz.leer([{el:$('#rd'),t:'La lectura es '+$('#rdv').textContent+'.'},{el:$('#simdet'),t:$('#simdet').innerText}],$('#simv'));
 $('#simr').oninput=e=>{if(auto)toggleAuto(false);if(expd)setExp(false);val=parseFloat(e.target.value);showRead()};
 $('#iso').onchange=e=>{iso=e.target.checked;setMats()};
-$('#vreset').onclick=()=>{if(MODO==='ops'&&OPS.op)OPS.abre(OPS.i,OPS.play);else if(MODO==='uso')USO.abre(USO.k,false);else resetView()};
+$('#vreset').onclick=()=>{if((MODO==='ops'||MODO==='trab')&&OPS.op)OPS.abre(OPS.i,OPS.play);else if(MODO==='uso')USO.abre(USO.k,false);else resetView()};
 $('#pl').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.k,true)};
 $('#fsm').onclick=()=>setFS(fsi-1);$('#fsp').onclick=()=>setFS(fsi+1);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(Aj.on)Aj.close();else if(vz.classList.contains('on'))tab(last);else Voz.parar()}});
