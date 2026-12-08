@@ -63,6 +63,9 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .hint{position:absolute;left:14px;bottom:12px;right:14px;font-size:12px;color:var(--m);pointer-events:none}
 #rd{position:absolute;top:14px;left:14px;background:#000c;border:1px solid var(--a);border-radius:12px;padding:8px 14px;display:none;pointer-events:none}
 #rd small{display:block;color:#aab4c0;font-size:11px;letter-spacing:.12em;text-transform:uppercase}#rd b{font-size:26px;color:var(--a);font-variant-numeric:tabular-nums}
+#opv{position:absolute;right:12px;top:54px;width:36%;max-width:520px;aspect-ratio:25/18;border:1px solid color-mix(in srgb,var(--a) 60%,var(--l));border-radius:12px;pointer-events:none;box-shadow:0 8px 28px #0007}
+#opv span{position:absolute;left:8px;top:8px;font-size:.75em;font-weight:700;background:#000b;color:var(--a);padding:2px 9px;border-radius:9px}
+@media(max-width:800px){#opv{width:44%;top:46px}}
 #hud{position:absolute;left:14px;right:120px;bottom:40px;display:none;pointer-events:none}
 #hud div{display:inline-block;background:#000c;border:1px solid #fff3;border-left:3px solid var(--a);color:#fff;border-radius:10px;padding:7px 12px;font-size:13px;max-width:100%}
 #hud small{display:block;color:#aab4c0;font-size:11px}
@@ -142,7 +145,7 @@ footer{max-width:1150px;margin:auto;padding:0 22px 60px;color:var(--m);font-size
 <footer id="pie"></footer>
 
 <div id="visor"><div id="cw"><canvas id="cv" aria-label="Modelo 3D"></canvas><div id="lb"></div>
-<div id="rd"><small>Lectura</small><b id="rdv"></b></div><div id="hud"></div>
+<div id="rd"><small>Lectura</small><b id="rdv"></b></div><div id="hud"></div><div id="opv" hidden><span>👷 Vista del operador</span></div>
 <div id="tools"><button id="vreset" title="Volver a la vista inicial">⟲ Vista</button></div>
 <div class="hint" id="hint"></div></div>
 <aside id="sp"><button id="back">← Volver</button><div id="ph" style="margin-top:14px"></div>
@@ -6277,7 +6280,7 @@ function encuadra(box,dir,k){fit();const c=box.getCenter(new V3()),r=Math.max(bo
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!vz.classList.contains('on')||!M)return;
  xp+=((expd&&MODO==='modelo'?1:0)-xp)*Math.min(1,dt*5);
  M.parts.forEach(p=>{p.userData.s.set(0,0,0);p.userData.q.identity()});
- if(MODO==='modelo')applySim(dt);else if(MODO==='ops'||MODO==='trab')OPS.tick(dt);else USO.tick(dt);
+ if(MODO==='modelo')applySim(dt);else if(MODO==='ops'||MODO==='trab'){OPS.tick(dt);if(MODO==='trab'&&OPS.op&&OPER.ok&&OPER.on)SIMS[M.id].fn(OPS.t*1.4,API)}else USO.tick(dt);
  M.parts.forEach(p=>{const u=p.userData;p.position.copy(u.b).addScaledVector(u.e,xp*EXF).add(u.s);p.quaternion.copy(u.q)});
  if(clipPlane)clipPlane.constant=xp>.01?1e6:-clipX;
  if(tgtGoal){const f=Math.min(1,dt*3.2);ctl.target.lerp(tgtGoal,f);if(posGoal)cam.position.lerp(posGoal,f);if(ctl.target.distanceTo(tgtGoal)<1e-4&&(!posGoal||cam.position.distanceTo(posGoal)<1e-4))tgtGoal=posGoal=null}
@@ -6286,7 +6289,23 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)
  if(xp>.3){const w=cv.clientWidth,h=cv.clientHeight,v=new V3();M.sc.updateMatrixWorld();
   M.parts.forEach(p=>{const u=p.userData,L=u.l;if(!L)return;v.copy(u.c);p.localToWorld(v);v.project(cam);
    if(v.z>1){L.style.display='none';return}L.style.display='';L.style.left=(v.x+1)/2*w+'px';L.style.top=(1-v.y)/2*h+'px';L.style.opacity=Math.min(1,(xp-.3)/.4)})}
- R.render(S,cam)}
+ R.render(S,cam);vistaOperador(dt)}
+
+/* Vista del operador: segundo encuadre (recuadro) con la máquina completa y la persona trabajando */
+let camO=null,opT=0;
+function vistaOperador(dt){const box=$('#opv'),act=MODO==='trab'&&OPS.op&&OPER.ok&&OPER.on;box.hidden=!act;if(!act)return;
+ opT+=dt;M.sc.updateMatrixWorld(true);OPER.upd(dt,OPS.play,opT);
+ const rc=box.getBoundingClientRect(),rv=cv.getBoundingClientRect(),w=rc.width,h=rc.height,x=rc.left-rv.left,y=rv.height-(rc.top-rv.top)-h;if(w<20)return;
+ if(!camO)camO=new THREE.PerspectiveCamera(34,1,.01,100);camO.aspect=w/h;camO.updateProjectionMatrix();
+ const G=OPER.G,k=M.sc.scale.x,bx=new THREE.Box3(new V3(-M.size.x/2,-1.6,-M.size.z/2),new V3(M.size.x/2,-1.6+M.size.y,M.size.z/2));
+ bx.union(new THREE.Box3(new V3(G.position.x-.3*k,-1.6,G.position.z-.25*k),new V3(G.position.x+.3*k,-1.6+1.85*k,G.position.z+.25*k)));
+ const tg=bx.getCenter(new V3()),sz=bx.getSize(new V3()),dir=new V3(.8,.34,.62).normalize(),tn=Math.tan(17*Math.PI/180);
+ const d=Math.max(Math.hypot(sz.x*.62,sz.z*.8)/2/(tn*w/h),sz.y/2/tn)*1.16+sz.z*.3;
+ camO.position.copy(tg).addScaledVector(dir,d);camO.lookAt(tg);
+ const vg=OPS.g?OPS.g.visible:false;if(OPS.g)OPS.g.visible=false;M.sc.visible=true;G.visible=true;grid.visible=false;
+ R.setScissorTest(true);R.setViewport(x,y,w,h);R.setScissor(x,y,w,h);R.setClearColor(0x1b2431,1);R.clear();R.render(S,camO);
+ R.setScissorTest(false);R.setViewport(0,0,rv.width,rv.height);R.setClearColor(0,0);
+ if(OPS.g)OPS.g.visible=vg;M.sc.visible=false;G.visible=false;grid.visible=true}
 
 /* ---------- Funcionamiento (modo modelo) ---------- */
 const INSTTXT='Desliza el control para desplazar el elemento móvil: las piezas se mueven igual que en el instrumento real y la lectura se actualiza en tiempo real.';
@@ -6343,6 +6362,76 @@ function secItems(d){const h=d.querySelector('summary>span'),it=[{el:h,t:h.textC
   if(e.tagName==='LI'&&e.parentNode.tagName==='OL')t='Paso '+([...e.parentNode.children].indexOf(e)+1)+'. '+t;it.push({el:e,t})});return it}
 function allItems(){let it=[{el:$('#vn'),t:$('#vn').textContent+'.'},{el:$('#vd'),t:$('#vd').textContent}];$$('#secs .sec').forEach(d=>it=it.concat(secItems(d)));return it}
 
+/* ================= OPERADOR 3D (vista del operador en «Trabajos») ================= */
+/* Figura humana procedimental (unidades: metros; se escala con el factor del modelo). Las manos siguen
+   volantes y palancas de la máquina mediante cinemática inversa de dos segmentos. */
+const OPER=(()=>{
+ const mat=(c,r,m)=>{const x=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m||0});x.color.convertSRGBToLinear();return x};
+ const MT={tela:mat(0x2d5f8f,.88),tela2:mat(0x234b72,.9),camisa:mat(0x9fb3c8,.85),piel:mat(0xc8956d,.62),bota:mat(0x262626,.55),
+  gafa:new THREE.MeshStandardMaterial({color:0x9ad0ff,roughness:.05,metalness:.2,transparent:true,opacity:.45}),marco:mat(0x1b1b1b,.4),pelo:mat(0x2a1d14,.95),
+  refl:mat(0xd9dfe6,.35,.6),cinta:mat(0xf2a900,.6),orej:mat(0xd23a2a,.5),cinto:mat(0x1d1d1d,.6),gorra:mat(0x3b3f46,.8)};
+ const GC=new THREE.CylinderGeometry(1,1,1,20),GS=new THREE.SphereGeometry(1,24,16),GB=new THREE.BoxGeometry(1,1,1),Y=new V3(0,1,0);
+ const mk=(g,m,sx,sy,sz,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;(par||G).add(o);return o};
+ let G=null,TR=null,HD=null,LIMB={},on=LS.get('oper','1')!=='0',cfg=null,Mref=null;
+ /* configuración por máquina (coordenadas de mundo de la escena del modelo) */
+ const CF={
+  torno:{x:-.05,z:1.02,lean:13,look:['Pieza de trabajo',[-.05,-.35,-.12]],
+   L:{p:'Carro longitudinal',t:[-.22,-.78,.57],c:{r:.065,ax:'z',w:2.4}},R:{p:'Carro transversal',t:[.02,-.5,.53],c:{r:.035,ax:'z',w:1.6}}},
+  fresa_v:{x:.04,z:1.5,lean:9,look:['Prensa y pieza de trabajo',[0,.08,.55]],
+   L:{p:'Carro transversal',t:[-.12,-.16,.99],c:{r:.06,ax:'z',w:2}},R:{p:'Palanca de avance de la pinola',t:[.3,.52,.68],c:{r:.09,ax:'x',w:.9,arco:1}}},
+  fresa_h:{x:.04,z:2.18,lean:12,look:['Pieza y bridas de sujeción',[0,.72,.8]],
+   L:{p:'Carro transversal',t:[-.26,.4,1.64],c:{r:.075,ax:'z',w:1.8}},R:{p:'Carro transversal',t:[.3,.42,1.64],c:{r:.06,ax:'z',w:1.2,fase:1.5}}},
+  taladro_col:{x:.12,z:1.02,lean:8,look:['Pieza de trabajo',[-.02,.25,.18]],
+   L:{p:'Soporte y mesa',t:[-.13,.43,.44]},R:{p:'Palanca de avance',t:[.37,.92,.36],c:{r:.12,ax:'x',w:.9,arco:1}}},
+  rect_plana:{x:.15,z:1.12,lean:16,look:['Pieza de trabajo',[-.04,.02,.1]],
+   L:{p:'Bancada',t:[-.18,-.36,.6],c:{r:.07,ax:'z',w:1.6}},R:{p:'Panel de control',t:[.9,.12,.86],c:{r:.015,ax:'z',w:3}},oreja:1},
+  rect_cil:{x:.03,z:1.55,lean:19,look:['Pieza de trabajo',[0,.25,.31]],
+   L:{p:'Volantes de mando',t:[-.34,-.38,1.08],c:{r:.07,ax:'z',w:1.5}},R:{p:'Volantes de mando',t:[.4,-.38,1.08],c:{r:.05,ax:'z',w:.8,fase:2}},oreja:1}};
+ function build(){G=new THREE.Group();G.name='operador';
+  /* piernas y botas */
+  [-1,1].forEach(s=>{LIMB['mu'+s]=mk(GC,MT.tela,1,1,1);LIMB['pi'+s]=mk(GC,MT.tela,1,1,1);mk(GS,MT.tela,.07,.07,.07,s*.105,.5,-.02);
+   mk(GB,MT.bota,.11,.1,.28,s*.115,.05,-.045);mk(GB,MT.refl,.112,.02,.1,s*.115,.012,-.13)});
+  [-1,1].forEach(s=>{const a=new V3(s*.1,.93,0),k=new V3(s*.105,.5,-.025),b=new V3(s*.115,.1,0);seg(LIMB['mu'+s],a,k,.078);seg(LIMB['pi'+s],k,b,.062)});
+  /* tronco (gira en la cadera para inclinarse) */
+  TR=new THREE.Group();TR.position.set(0,.95,0);G.add(TR);
+  mk(GC,MT.tela,.17,.2,.115,0,0,0,TR);mk(GC,MT.cinto,.172,.035,.118,0,.08,0,TR);
+  mk(GC,MT.tela,.2,.5,.13,0,.33,0,TR);mk(GS,MT.tela,.2,.07,.13,0,.58,0,TR);
+  mk(GB,MT.tela2,.17,.2,.01,0,.33,-.13,TR);mk(GB,MT.cinta,.3,.03,.012,0,.25,-.131,TR);mk(GB,MT.cinta,.3,.03,.012,0,.25,.131,TR);
+  mk(GB,MT.tela2,.07,.06,.01,.08,.44,-.133,TR);mk(GC,MT.camisa,.06,.08,.06,0,.63,0,TR);
+  [-1,1].forEach(s=>{const sh=new THREE.Object3D();sh.position.set(s*.205,.53,0);TR.add(sh);LIMB['h'+s]=sh;mk(GS,MT.tela,.075,.075,.075,s*.205,.53,0,TR)});
+  HD=new THREE.Group();HD.position.set(0,.74,0);TR.add(HD);
+  mk(GS,MT.piel,.1,.12,.11,0,0,0,HD);mk(GS,MT.pelo,.104,.07,.112,0,.055,.012,HD);
+  mk(GB,MT.gorra,.2,.04,.2,0,.085,0,HD);mk(GB,MT.gorra,.16,.015,.1,0,.075,-.13,HD);
+  mk(GB,MT.gafa,.2,.045,.01,0,.01,-.108,HD);mk(GB,MT.marco,.205,.012,.012,0,.035,-.106,HD);mk(GB,MT.marco,.012,.01,.14,-.1,.03,-.04,HD);mk(GB,MT.marco,.012,.01,.14,.1,.03,-.04,HD);
+  mk(GS,MT.piel,.022,.03,.02,0,-.02,-.11,HD);LIMB.oreja=new THREE.Group();HD.add(LIMB.oreja);
+  [-1,1].forEach(s=>mk(GC,MT.orej,.045,.035,.045,s*.108,0,0,LIMB.oreja).rotation.z=Math.PI/2);mk(GB,MT.orej,.22,.015,.02,0,.12,0,LIMB.oreja);
+  /* brazos (se orientan cada cuadro) */
+  [-1,1].forEach(s=>{LIMB['b'+s]=mk(GC,MT.tela,1,1,1);LIMB['a'+s]=mk(GC,MT.piel,1,1,1);LIMB['ca'+s]=mk(GS,MT.tela,.055,.055,.055);LIMB['m'+s]=mk(GS,MT.piel,.045,.03,.055);LIMB['pu'+s]=mk(GC,MT.tela,1,1,1)});
+  G.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return G}
+ function seg(m,A,B,r){const d=B.clone().sub(A),L=d.length();m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(Y,d.normalize());m.scale.set(r,L,r)}
+ function ik(S,T,a,b,pole){const d0=T.clone().sub(S),D=d0.length(),d=Math.min(D,a+b-1e-3),u=d0.normalize(),Tc=S.clone().addScaledVector(u,d);
+  const ca=(a*a+d*d-b*b)/(2*a*d),al=a*ca,h=Math.sqrt(Math.max(0,a*a-al*al)),pp=pole.clone().addScaledVector(u,-pole.dot(u)).normalize();
+  return [S.clone().addScaledVector(u,al).addScaledVector(pp,h),Tc]}
+ const parte=n=>Mref&&Mref.parts.find(p=>p.userData.nombre===n);
+ const desp=n=>{const p=parte(n);return p?p.position.clone().sub(p.userData.b).multiplyScalar(Mref.sc.scale.x):new V3()};
+ function mano(h,t,play){const o=new V3(...h.t).add(desp(h.p));const c=h.c;if(!c)return o;
+  let a=(h.ang=(h.ang||0)+(play?c.w:0)*h.dt)+(c.fase||0);if(c.arco){const f=.5-.5*Math.cos(a);o.y-=c.r*f;o.z+=c.r*.35*f;return o}
+  if(c.ax==='z'){o.x+=c.r*Math.cos(a);o.y+=c.r*Math.sin(a)}else{o.y+=c.r*Math.cos(a);o.z+=c.r*Math.sin(a)}return o}
+ function pon(M){Mref=M;cfg=CF[M.id]||null;if(!cfg){if(G)G.visible=false;return}if(!G)build();if(!G.parent)S.add(G);
+  const k=M.sc.scale.x;G.scale.setScalar(k);G.position.set(cfg.x,-1.6,cfg.z);G.rotation.y=0;TR.rotation.x=-cfg.lean*Math.PI/180;LIMB.oreja.visible=!!cfg.oreja;
+  [cfg.L,cfg.R].forEach(h=>h.ang=0);G.visible=false}
+ function upd(dt,play,t){if(!G||!cfg)return;const k=Mref.sc.scale.x,dx=desp(cfg.L.p).x*.6;G.position.x=cfg.x+dx;
+  TR.rotation.x=-(cfg.lean+Math.sin(t*1.3)*1.2)*Math.PI/180;TR.rotation.z=Math.sin(t*.7)*.015;G.updateMatrixWorld(true);
+  /* cabeza: mira la zona de corte */
+  const lk=new V3(...cfg.look[1]).add(desp(cfg.look[0])),hp=HD.getWorldPosition(new V3()),dl=lk.clone().sub(hp);TR.updateMatrixWorld(true);
+  const q=TR.getWorldQuaternion(new THREE.Quaternion()).invert();dl.applyQuaternion(q);
+  HD.rotation.set(Math.max(-.9,Math.min(.5,Math.atan2(dl.y,Math.hypot(dl.x,dl.z)))),Math.max(-1,Math.min(1,Math.atan2(-dl.x,-dl.z))),0,'YXZ');
+  [[-1,cfg.L],[1,cfg.R]].forEach(([s,h])=>{h.dt=dt;const S0=G.worldToLocal(LIMB['h'+s].getWorldPosition(new V3())),T=G.worldToLocal(mano(h,t,play));
+   const [E,W]=ik(S0,T,.3,.3,new V3(s*.9,-.6,.5));seg(LIMB['b'+s],S0,E,.052);LIMB['ca'+s].position.copy(E);
+   const fw=W.clone().sub(E).normalize(),Wm=W.clone().addScaledVector(fw,-.035);seg(LIMB['a'+s],E.clone().addScaledVector(fw,.1),Wm,.036);seg(LIMB['pu'+s],E,E.clone().addScaledVector(fw,.11),.047);
+   LIMB['m'+s].position.copy(W);LIMB['m'+s].quaternion.setFromUnitVectors(new V3(0,0,-1),fw)})}
+ return {pon,upd,get G(){return G},get ok(){return !!cfg},get on(){return on},set on(v){on=v}}})();
+
 /* ================= OPERACIONES ================= */
 const VELS=[.5,1,2];
 const OPS={op:null,c:null,t:0,play:false,vel:1,g:null,P:null,e:-1,L:'ops',
@@ -6368,7 +6457,7 @@ const OPS={op:null,c:null,t:0,play:false,vel:1,g:null,P:null,e:-1,L:'ops',
   const TB=this.L==='trab',lst=t[this.L];
   $('#po').innerHTML='<p class="intro">'+esc(TB?(t.trabIntro||'Trabajos sencillos que se fabrican en este equipo, de principio a fin.'):(t.opsIntro||'Selecciona una operación para ver en 3D cómo se ejecuta, con sus etapas y parámetros técnicos.'))+'</p><div class="opl'+(TB?' trab':'')+'">'+lst.map((o,i)=>'<button data-op="'+i+'"'+(o===op?' class="on"':'')+'>'+esc(o.n)+'<small>'+esc(o.r)+'</small></button>').join('')+'</div>'+
    (op?'<div class="opd"><h3 id="op_n">'+esc(op.n)+'</h3><div class="ctl"><button id="op_play"></button><button id="op_rst">⟲ Reiniciar</button><div class="vel">'+VELS.map(v=>'<button data-vel="'+v+'">'+v+'×</button>').join('')+'</div></div>'+
-    '<div class="barra"><i id="op_bar"></i></div><div class="row"><button class="voz" id="op_voz">🔊 Escuchar '+(TB?'el trabajo':'la operación')+'</button></div>'+
+    '<div class="barra"><i id="op_bar"></i></div>'+(TB&&OPER.ok?'<label class="chk" style="margin:8px 0 2px"><input type="checkbox" id="op_per"'+(OPER.on?' checked':'')+'> 👷 Mostrar la vista del operador trabajando en la máquina</label>':'')+'<div class="row"><button class="voz" id="op_voz">🔊 Escuchar '+(TB?'el trabajo':'la operación')+'</button></div>'+
     (op.a.k==='inst'?'<div class="lect" id="op_lect"></div>':'')+
     String(op.d).split(/\n{2,}/).map(x=>'<p class="opx">'+esc(x)+'</p>').join('')+
     '<h4>'+(TB?'Secuencia de fabricación':'Etapas')+'</h4><ol class="etp">'+op.et.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
@@ -6376,6 +6465,7 @@ const OPS={op:null,c:null,t:0,play:false,vel:1,g:null,P:null,e:-1,L:'ops',
   this.botones()},
  items(){const op=this.op,it=[{el:$('#op_n'),t:(this.L==='trab'?'Trabajo: ':'Operación: ')+op.n+'.'}];$$('#po p.opx').forEach(p=>it.push({el:p,t:p.textContent}));
   $$('#po ol.etp li').forEach((li,j)=>it.push({el:li,t:(this.L==='trab'?'Paso ':'Etapa ')+(j+1)+'. '+li.textContent}));$$('#po .opd .dp').forEach(d=>it.push({el:d,t:d.querySelector('dt').textContent+': '+d.querySelector('dd').textContent+'.'}));return it}};
+$('#po').addEventListener('change',e=>{if(e.target.id==='op_per'){OPER.on=e.target.checked;LS.set('oper',OPER.on?'1':'0')}});
 $('#po').addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(b){OPS.abre(+b.dataset.op);return}
  if(e.target.closest('#op_play')){if(OPS.t>=OPS.dur){OPS.abre(OPS.i);return}OPS.play=!OPS.play;OPS.botones();return}
  if(e.target.closest('#op_rst')){OPS.abre(OPS.i);return}
@@ -6430,6 +6520,7 @@ function show(id){const MM=MOD[id];if(!MM)return;if(!R)init();Voz.parar();vz.sty
  $('#lb').innerHTML='';M.parts.forEach((p,k)=>{const d=document.createElement('div');d.className='lab';d.textContent=p.userData.nombre;d.onclick=()=>choose(k,true);p.userData.l=d;$('#lb').appendChild(d)});
  $('#pl').innerHTML=M.parts.map((p,k)=>'<button data-k="'+k+'">'+esc(p.userData.nombre)+'</button>').join('');
  $('.modos').classList.toggle('c4',!!(t.trab&&t.trab.length));$('.modos [data-md=trab]').hidden=!(t.trab&&t.trab.length);
+ OPER.pon(M);
  setupSim();info();MODO='';modo('modelo')}
 
 cv.onpointerdown=e=>dn=[e.clientX,e.clientY];
