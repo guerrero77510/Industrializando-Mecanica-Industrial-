@@ -5052,7 +5052,7 @@ function escTorno(o){const G=new THREE.Group(),rot=new THREE.Group();G.add(rot);
     else if(Math.random()<Math.min(1,rem*.7+.25)){const pt=k==='broca'||k==='centro'?new V3(x+8,0,0):new V3(x,2,r+1);vir.emit(pt,k==='broca'||k==='centro'?new V3(60,40,(Math.random()-.5)*80):new V3(30,110,70),1)}}}}
   evs(Lm,t,P,G,rot);
   (G.userData.caen||[]).forEach(c=>{c.v.y-=2600*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=c.w*dt;if(c.m.position.y<c.y){c.m.position.y=c.y;c.v.set(0,0,0);c.w*=.9}});
-  prev={x,r,h};tPrev=t;P.regenera();if(ros)ros.regenera();vir.upd(dt);if(chi)chi.upd(dt);return {e:s.e,hud:s.hud}}
+  prev={x,r,h};tPrev=t;P.regenera();if(ros)ros.regenera();vir.upd(dt);if(chi)chi.upd(dt);return {e:s.e,hud:s.hud,p:[x,r],h,c:s.c,rap:s.r,th:!!(s.x&&s.x.th!=null)}}
  return {g:G,dur:Lm.dur,cam:o.cam||{t:[o.L*.55,0,8],d:Math.max(180,o.L*2.6),dir:[.22,.6,.77]},upd,piso:-90}}
 
 /* ================= BLOQUE CON CARA SUPERIOR MAQUINABLE (fresadoras y rectificadora plana) ================= */
@@ -5134,7 +5134,7 @@ function escBloque(o){const G=new THREE.Group(),B=new Bloque(o.pieza);if(o.pre)o
   evs(Lm,t,B,G,T);
   if(s.x&&s.x.dressSeg&&s.c&&T.userData.mat){const m=T.userData.mat,u=Math.min(1,(t-s.t0)/(s.t1-s.t0));const c0=new THREE.Color(0x8d8a84).convertSRGBToLinear();m.color.copy(c0).lerp(new THREE.Color(1,1,1),Math.max(m.userData.u||0,u));m.userData.u=Math.max(m.userData.u||0,u);if(chi&&Math.random()<.8)chi.emit(new V3(x-(o.herr[h].Ro||150)*.87,y,z),new V3(0,30,240),3)}
   if(s.x&&s.x.dress!=null&&s.c){const mw=T.getObjectByName('muela'),Rw=(o.herr&&o.herr[h]||{}).R||100;if(mw){const col=mw.geometry.attributes.color,pz=mw.geometry.attributes.position,zz=s.x.dress-z;for(let i=0;i<col.count;i++)if(Math.abs(pz.getZ(i)-zz)<1.7)col.setXYZ(i,1,1,1);col.needsUpdate=true;if(chi)chi.emit(new V3(x,y-Rw,s.x.dress),new V3(-140,-30,(Math.random()-.5)*60),3)}}
-  prev={p:[x,y,z],h};tPrev=t;B.regenera();vir.upd(dt);if(chi)chi.upd(dt);return {e:s.e,hud:s.hud}}
+  prev={p:[x,y,z],h};tPrev=t;B.regenera();vir.upd(dt);if(chi)chi.upd(dt);return {e:s.e,hud:s.hud,p:[x,y,z],h,c:s.c,rap:s.r,giro:s.x&&s.x.giro}}
  const P=o.pieza;return {g:G,dur:Lm.dur,cam:o.cam||{t:[0,P.H*.6,0],d:Math.max(P.X,P.Z)*2.1,dir:[.35,.62,.72]},upd,piso:o.sujecion==='prensa'?-60:-40,B}}
 
 /* ================= PLACA CON BARRENOS (taladro de columna) ================= */
@@ -5175,7 +5175,7 @@ function escTaladro(o){const G=new THREE.Group(),P=new Placa(o.pieza);if(o.pre)o
    else if(k==='machuelo'){a.r=Math.max(a.r,hp.R||6);a.rt=Math.max(a.rt,a.r);a.tipo='rosca';a.paso=hp.paso||1.75;a.d=Math.max(a.d,pen)}
    P.sucio=true;if(k!=='machuelo'&&Math.random()<.5)vir.emit(new V3(x,1,z),new V3((Math.random()-.5)*140,70,(Math.random()-.5)*140),1)}}
   evs(Lm,t,P,G,T);
-  prev={x,y,z,h};tPrev=t;P.regenera();vir.upd(dt);return {e:s.e,hud:s.hud}}
+  prev={x,y,z,h};tPrev=t;P.regenera();vir.upd(dt);return {e:s.e,hud:s.hud,p:[x,y,z],h,c:s.c,rap:s.r,giro:s.x&&s.x.giro}}
  return {g:G,dur:Lm.dur,cam:o.cam||{t:[0,0,0],d:200,dir:[.3,.75,.6]},upd,piso:-o.pieza.H-70}}
 
 /* ---------- Piezas para los instrumentos de medición (mm, se colocan dentro del modelo) ---------- */
@@ -6280,7 +6280,7 @@ function encuadra(box,dir,k){fit();const c=box.getCenter(new V3()),r=Math.max(bo
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!vz.classList.contains('on')||!M)return;
  xp+=((expd&&MODO==='modelo'?1:0)-xp)*Math.min(1,dt*5);
  M.parts.forEach(p=>{p.userData.s.set(0,0,0);p.userData.q.identity()});
- if(MODO==='modelo')applySim(dt);else if(MODO==='ops'||MODO==='trab'){OPS.tick(dt);if(MODO==='trab'&&OPS.op&&OPER.ok&&OPER.on)SIMS[M.id].fn(OPS.t*1.4,API)}else USO.tick(dt);
+ if(MODO==='modelo')applySim(dt);else if(MODO==='ops'||MODO==='trab'){OPS.tick(dt);if(MODO==='trab'&&OPS.op&&OPER.ok&&OPER.on)OPER.maquina()}else USO.tick(dt);
  M.parts.forEach(p=>{const u=p.userData;p.position.copy(u.b).addScaledVector(u.e,xp*EXF).add(u.s);p.quaternion.copy(u.q)});
  if(clipPlane)clipPlane.constant=xp>.01?1e6:-clipX;
  if(tgtGoal){const f=Math.min(1,dt*3.2);ctl.target.lerp(tgtGoal,f);if(posGoal)cam.position.lerp(posGoal,f);if(ctl.target.distanceTo(tgtGoal)<1e-4&&(!posGoal||cam.position.distanceTo(posGoal)<1e-4))tgtGoal=posGoal=null}
@@ -6294,14 +6294,16 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)
 /* Vista del operador: segundo encuadre (recuadro) con la máquina completa y la persona trabajando */
 let camO=null,opT=0;
 function vistaOperador(dt){const box=$('#opv'),act=MODO==='trab'&&OPS.op&&OPER.ok&&OPER.on;box.hidden=!act;if(!act)return;
- opT+=dt;M.sc.updateMatrixWorld(true);OPER.upd(dt,OPS.play,opT);
+ opT+=dt;M.sc.updateMatrixWorld(true);OPER.upd(dt,opT);
  const rc=box.getBoundingClientRect(),rv=cv.getBoundingClientRect(),w=rc.width,h=rc.height,x=rc.left-rv.left,y=rv.height-(rc.top-rv.top)-h;if(w<20)return;
  if(!camO)camO=new THREE.PerspectiveCamera(34,1,.01,100);camO.aspect=w/h;camO.updateProjectionMatrix();
- const G=OPER.G,k=M.sc.scale.x,bx=new THREE.Box3(new V3(-M.size.x/2,-1.6,-M.size.z/2),new V3(M.size.x/2,-1.6+M.size.y,M.size.z/2));
- bx.union(new THREE.Box3(new V3(G.position.x-.3*k,-1.6,G.position.z-.25*k),new V3(G.position.x+.3*k,-1.6+1.85*k,G.position.z+.25*k)));
- const tg=bx.getCenter(new V3()),sz=bx.getSize(new V3()),dir=new V3(.8,.34,.62).normalize(),tn=Math.tan(17*Math.PI/180);
- const d=Math.max(Math.hypot(sz.x*.62,sz.z*.8)/2/(tn*w/h),sz.y/2/tn)*1.16+sz.z*.3;
- camO.position.copy(tg).addScaledVector(dir,d);camO.lookAt(tg);
+ const G=OPER.G,bx=OPER.caja();bx.expandByScalar(.12*M.sc.scale.x);
+ const tg=bx.getCenter(new V3()),dir=new V3(.93,.3,.3).normalize(),cs=[];for(let i=0;i<8;i++)cs.push(new V3(i&1?bx.max.x:bx.min.x,i&2?bx.max.y:bx.min.y,i&4?bx.max.z:bx.min.z));
+ let d=bx.getSize(new V3()).length();for(let it=0;it<4;it++){camO.position.copy(tg).addScaledVector(dir,d);camO.lookAt(tg);camO.updateMatrixWorld(true);
+  let m=0;cs.forEach(c=>{const q=c.clone().project(camO);m=Math.max(m,Math.abs(q.x),Math.abs(q.y))});d*=.3+.7*m/.92}
+ /* movimiento suave de la cámara del recuadro */
+ const pd=tg.clone().addScaledVector(dir,d);if(!camO.userData.p||camO.userData.id!==M.id){camO.userData.id=M.id;camO.userData.p=pd.clone();camO.userData.t=tg.clone()}
+ camO.userData.p.lerp(pd,Math.min(1,dt*2.2));camO.userData.t.lerp(tg,Math.min(1,dt*2.2));camO.position.copy(camO.userData.p);camO.lookAt(camO.userData.t);
  const vg=OPS.g?OPS.g.visible:false;if(OPS.g)OPS.g.visible=false;M.sc.visible=true;G.visible=true;grid.visible=false;
  R.setScissorTest(true);R.setViewport(x,y,w,h);R.setScissor(x,y,w,h);R.setClearColor(0x1b2431,1);R.clear();R.render(S,camO);
  R.setScissorTest(false);R.setViewport(0,0,rv.width,rv.height);R.setClearColor(0,0);
@@ -6363,74 +6365,198 @@ function secItems(d){const h=d.querySelector('summary>span'),it=[{el:h,t:h.textC
 function allItems(){let it=[{el:$('#vn'),t:$('#vn').textContent+'.'},{el:$('#vd'),t:$('#vd').textContent}];$$('#secs .sec').forEach(d=>it=it.concat(secItems(d)));return it}
 
 /* ================= OPERADOR 3D (vista del operador en «Trabajos») ================= */
-/* Figura humana procedimental (unidades: metros; se escala con el factor del modelo). Las manos siguen
-   volantes y palancas de la máquina mediante cinemática inversa de dos segmentos. */
+/* Figura humana procedimental (metros; se escala con el factor del modelo). Cada máquina define sus mandos
+   (volantes, palancas, botonera) y un plan que, según el estado real del trabajo (posición de la herramienta,
+   herramienta montada, corte o avance rápido), decide qué mando toma cada mano, dónde se para el operador
+   y hacia dónde mira. Los volantes giran en proporción al desplazamiento del eje que gobiernan. */
 const OPER=(()=>{
- const mat=(c,r,m)=>{const x=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m||0});x.color.convertSRGBToLinear();return x};
- const MT={tela:mat(0x2d5f8f,.88),tela2:mat(0x234b72,.9),camisa:mat(0x9fb3c8,.85),piel:mat(0xc8956d,.62),bota:mat(0x262626,.55),
-  gafa:new THREE.MeshStandardMaterial({color:0x9ad0ff,roughness:.05,metalness:.2,transparent:true,opacity:.45}),marco:mat(0x1b1b1b,.4),pelo:mat(0x2a1d14,.95),
-  refl:mat(0xd9dfe6,.35,.6),cinta:mat(0xf2a900,.6),orej:mat(0xd23a2a,.5),cinto:mat(0x1d1d1d,.6),gorra:mat(0x3b3f46,.8)};
- const GC=new THREE.CylinderGeometry(1,1,1,20),GS=new THREE.SphereGeometry(1,24,16),GB=new THREE.BoxGeometry(1,1,1),Y=new V3(0,1,0);
- const mk=(g,m,sx,sy,sz,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.scale.set(sx,sy,sz);o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;(par||G).add(o);return o};
- let G=null,TR=null,HD=null,LIMB={},on=LS.get('oper','1')!=='0',cfg=null,Mref=null;
- /* configuración por máquina (coordenadas de mundo de la escena del modelo) */
- const CF={
-  torno:{x:-.05,z:1.02,lean:13,look:['Pieza de trabajo',[-.05,-.35,-.12]],
-   L:{p:'Carro longitudinal',t:[-.22,-.78,.57],c:{r:.065,ax:'z',w:2.4}},R:{p:'Carro transversal',t:[.02,-.5,.53],c:{r:.035,ax:'z',w:1.6}}},
-  fresa_v:{x:.04,z:1.5,lean:9,look:['Prensa y pieza de trabajo',[0,.08,.55]],
-   L:{p:'Carro transversal',t:[-.12,-.16,.99],c:{r:.06,ax:'z',w:2}},R:{p:'Palanca de avance de la pinola',t:[.3,.52,.68],c:{r:.09,ax:'x',w:.9,arco:1}}},
-  fresa_h:{x:.04,z:2.18,lean:12,look:['Pieza y bridas de sujeción',[0,.72,.8]],
-   L:{p:'Carro transversal',t:[-.26,.4,1.64],c:{r:.075,ax:'z',w:1.8}},R:{p:'Carro transversal',t:[.3,.42,1.64],c:{r:.06,ax:'z',w:1.2,fase:1.5}}},
-  taladro_col:{x:.12,z:1.02,lean:8,look:['Pieza de trabajo',[-.02,.25,.18]],
-   L:{p:'Soporte y mesa',t:[-.13,.43,.44]},R:{p:'Palanca de avance',t:[.37,.92,.36],c:{r:.12,ax:'x',w:.9,arco:1}}},
-  rect_plana:{x:.15,z:1.12,lean:16,look:['Pieza de trabajo',[-.04,.02,.1]],
-   L:{p:'Bancada',t:[-.18,-.36,.6],c:{r:.07,ax:'z',w:1.6}},R:{p:'Panel de control',t:[.9,.12,.86],c:{r:.015,ax:'z',w:3}},oreja:1},
-  rect_cil:{x:.03,z:1.55,lean:19,look:['Pieza de trabajo',[0,.25,.31]],
-   L:{p:'Volantes de mando',t:[-.34,-.38,1.08],c:{r:.07,ax:'z',w:1.5}},R:{p:'Volantes de mando',t:[.4,-.38,1.08],c:{r:.05,ax:'z',w:.8,fase:2}},oreja:1}};
- function build(){G=new THREE.Group();G.name='operador';
-  /* piernas y botas */
-  [-1,1].forEach(s=>{LIMB['mu'+s]=mk(GC,MT.tela,1,1,1);LIMB['pi'+s]=mk(GC,MT.tela,1,1,1);mk(GS,MT.tela,.07,.07,.07,s*.105,.5,-.02);
-   mk(GB,MT.bota,.11,.1,.28,s*.115,.05,-.045);mk(GB,MT.refl,.112,.02,.1,s*.115,.012,-.13)});
-  [-1,1].forEach(s=>{const a=new V3(s*.1,.93,0),k=new V3(s*.105,.5,-.025),b=new V3(s*.115,.1,0);seg(LIMB['mu'+s],a,k,.078);seg(LIMB['pi'+s],k,b,.062)});
-  /* tronco (gira en la cadera para inclinarse) */
-  TR=new THREE.Group();TR.position.set(0,.95,0);G.add(TR);
-  mk(GC,MT.tela,.17,.2,.115,0,0,0,TR);mk(GC,MT.cinto,.172,.035,.118,0,.08,0,TR);
-  mk(GC,MT.tela,.2,.5,.13,0,.33,0,TR);mk(GS,MT.tela,.2,.07,.13,0,.58,0,TR);
-  mk(GB,MT.tela2,.17,.2,.01,0,.33,-.13,TR);mk(GB,MT.cinta,.3,.03,.012,0,.25,-.131,TR);mk(GB,MT.cinta,.3,.03,.012,0,.25,.131,TR);
-  mk(GB,MT.tela2,.07,.06,.01,.08,.44,-.133,TR);mk(GC,MT.camisa,.06,.08,.06,0,.63,0,TR);
-  [-1,1].forEach(s=>{const sh=new THREE.Object3D();sh.position.set(s*.205,.53,0);TR.add(sh);LIMB['h'+s]=sh;mk(GS,MT.tela,.075,.075,.075,s*.205,.53,0,TR)});
-  HD=new THREE.Group();HD.position.set(0,.74,0);TR.add(HD);
-  mk(GS,MT.piel,.1,.12,.11,0,0,0,HD);mk(GS,MT.pelo,.104,.07,.112,0,.055,.012,HD);
-  mk(GB,MT.gorra,.2,.04,.2,0,.085,0,HD);mk(GB,MT.gorra,.16,.015,.1,0,.075,-.13,HD);
-  mk(GB,MT.gafa,.2,.045,.01,0,.01,-.108,HD);mk(GB,MT.marco,.205,.012,.012,0,.035,-.106,HD);mk(GB,MT.marco,.012,.01,.14,-.1,.03,-.04,HD);mk(GB,MT.marco,.012,.01,.14,.1,.03,-.04,HD);
-  mk(GS,MT.piel,.022,.03,.02,0,-.02,-.11,HD);LIMB.oreja=new THREE.Group();HD.add(LIMB.oreja);
-  [-1,1].forEach(s=>mk(GC,MT.orej,.045,.035,.045,s*.108,0,0,LIMB.oreja).rotation.z=Math.PI/2);mk(GB,MT.orej,.22,.015,.02,0,.12,0,LIMB.oreja);
-  /* brazos (se orientan cada cuadro) */
-  [-1,1].forEach(s=>{LIMB['b'+s]=mk(GC,MT.tela,1,1,1);LIMB['a'+s]=mk(GC,MT.piel,1,1,1);LIMB['ca'+s]=mk(GS,MT.tela,.055,.055,.055);LIMB['m'+s]=mk(GS,MT.piel,.045,.03,.055);LIMB['pu'+s]=mk(GC,MT.tela,1,1,1)});
+ const V=(x,y,z)=>new V3(x,y,z),Yv=V(0,1,0),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=u=>u*u*(3-2*u);
+ const mat=(c,r,m,o)=>{const x=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m||0},o||{}));x.color.convertSRGBToLinear();return x};
+ const MT={traje:mat(0x2c55b8,.86),traje2:mat(0x1d3577,.88),piel:mat(0xd6a27c,.56),barba:mat(0xa0705a,.97),gorro:mat(0x3e4146,.97),gorro2:mat(0x2f3135,.97),
+  bota:mat(0x1d1d1d,.45),suela:mat(0x5b554e,.85),ojo:mat(0x161616,.25),blanco:mat(0xf3f1ee,.45),marco:mat(0x121212,.35),ceja:mat(0x3f2718,.9),
+  cierre:mat(0xa7adb5,.35,.85),orej:mat(0xd8362a,.45),boca:mat(0x8d4b3e,.7),
+  lente:new THREE.MeshStandardMaterial({color:0xd8ecff,roughness:.04,metalness:.1,transparent:true,opacity:.3,depthWrite:false})};
+ const GEO={};const geo=(k,f)=>GEO[k]||(GEO[k]=f());
+ function capsula(r0,r1,L,seg){const P=[],n=6;for(let i=0;i<=n;i++){const a=-Math.PI/2+i/n*Math.PI/2;P.push(new THREE.Vector2(Math.max(1e-3,Math.cos(a)*r0),Math.sin(a)*r0))}
+  for(let i=0;i<=n;i++){const a=i/n*Math.PI/2;P.push(new THREE.Vector2(Math.max(1e-3,Math.cos(a)*r1),L+Math.sin(a)*r1))}return new THREE.LatheGeometry(P,seg||18)}
+ const perfil=(pts,seg)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||28);
+ const mk=(g,m,par,pos,sc,rot)=>{const o=new THREE.Mesh(g,m);if(pos)o.position.set(...pos);if(sc)o.scale.set(...sc);if(rot)o.rotation.set(...rot);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;par.add(o);return o};
+ const SPH=()=>geo('s',()=>new THREE.SphereGeometry(1,28,18)),BOX=()=>geo('b',()=>new THREE.BoxGeometry(1,1,1)),CYL=()=>geo('c',()=>new THREE.CylinderGeometry(1,1,1,24));
+ const L={brazo:.29,ante:.27,mano:.085,muslo:.43,pierna:.415};
+ let CUERPO={x:0,z:0,yaw:0},FOCO=null,G=null,RAIZ,TR,HD,P={},on=LS.get('oper','1')!=='0',CF=null,Mref=null,ST=null;
+ /* ---------- modelo de la persona ---------- */
+ function mano(s){const g=new THREE.Group();
+  mk(BOX(),MT.piel,g,[0,.045,0],[.082,.09,.03]);mk(SPH(),MT.piel,g,[0,.005,0],[.04,.03,.022]);
+  [-.03,-.01,.01,.03].forEach((x,i)=>{const f=new THREE.Group();f.position.set(x*s,.088,0);f.rotation.x=1.05;g.add(f);
+   mk(geo('dedo'+i,()=>capsula(.0105,.0095,[.042,.05,.047,.036][i],10)),MT.piel,f);const f2=new THREE.Group();f2.position.y=[.042,.05,.047,.036][i];f2.rotation.x=.9;f.add(f2);mk(geo('dedob',()=>capsula(.0095,.008,.03,10)),MT.piel,f2)});
+  const pu=new THREE.Group();pu.position.set(-s*.04,.03,.012);pu.rotation.set(.7,0,s*.85);g.add(pu);mk(geo('pulgar',()=>capsula(.012,.01,.05,10)),MT.piel,pu);
+  return g}
+ function bota(){const g=new THREE.Group();mk(BOX(),MT.bota,g,[0,.055,-.035],[.105,.11,.25]);mk(SPH(),MT.bota,g,[0,.045,-.15],[.055,.05,.06]);
+  mk(BOX(),MT.suela,g,[0,.008,-.04],[.112,.016,.29]);mk(CYL(),MT.bota,g,[0,.12,.01],[.058,.08,.058]);mk(CYL(),MT.traje2,g,[0,.165,.0],[.066,.03,.066]);return g}
+ function cabeza(){const h=new THREE.Group();
+  mk(SPH(),MT.piel,h,[0,0,0],[.092,.112,.103]);mk(SPH(),MT.piel,h,[0,-.058,-.018],[.075,.06,.082]);
+  mk(geo('barba',()=>new THREE.SphereGeometry(1,28,18,Math.PI*.2,Math.PI*1.6,Math.PI*.58,Math.PI*.42)),MT.barba,h,[0,-.035,-.006],[.093,.094,.098],[0,Math.PI,0]);
+  mk(BOX(),MT.barba,h,[0,-.042,-.098],[.05,.012,.012]);mk(BOX(),MT.boca,h,[0,-.058,-.097],[.03,.008,.006]);
+  mk(geo('nariz',()=>new THREE.ConeGeometry(.018,.045,12)),MT.piel,h,[0,-.005,-.107],null,[-1.25,0,0]);
+  [-1,1].forEach(s=>{mk(SPH(),MT.blanco,h,[s*.034,.02,-.087],[.014,.011,.008]);mk(SPH(),MT.ojo,h,[s*.034,.02,-.094],[.0065,.0065,.004]);
+   mk(BOX(),MT.ceja,h,[s*.034,.042,-.093],[.03,.007,.008],[0,0,-s*.12]);mk(SPH(),MT.piel,h,[s*.093,0,0],[.012,.03,.022])});
+  /* gorro tejido */
+  mk(geo('gorro',()=>new THREE.SphereGeometry(1,28,14,0,Math.PI*2,0,Math.PI*.5)),MT.gorro,h,[0,.052,.004],[.1,.098,.106]);
+  mk(geo('puno',()=>new THREE.CylinderGeometry(1,1.02,1,28,1,true)),MT.gorro2,h,[0,.07,.004],[.101,.04,.108]);
+  /* lentes de seguridad */
+  mk(geo('lente',()=>new THREE.CylinderGeometry(.106,.106,.042,28,1,true,Math.PI*.62,Math.PI*.76)),MT.lente,h,[0,.022,.008]);
+  mk(geo('marco',()=>new THREE.CylinderGeometry(.108,.108,.008,28,1,true,Math.PI*.6,Math.PI*.8)),MT.marco,h,[0,.045,.008]);
+  [-1,1].forEach(s=>mk(BOX(),MT.marco,h,[s*.097,.035,.02],[.006,.007,.11]));
+  P.orejeras=new THREE.Group();h.add(P.orejeras);[-1,1].forEach(s=>mk(CYL(),MT.orej,P.orejeras,[s*.1,.0,.0],[.045,.035,.05],[0,0,Math.PI/2]));mk(BOX(),MT.orej,P.orejeras,[0,.11,0],[.22,.016,.025]);
+  return h}
+ function build(){G=new THREE.Group();G.name='operador';RAIZ=new THREE.Group();G.add(RAIZ);
+  mk(perfil([[.001,-.115],[.11,-.11],[.152,-.07],[.165,-.01],[.16,.07],[.148,.12]]),MT.traje,RAIZ,[0,0,0],[1,1,.68]);mk(SPH(),MT.traje,RAIZ,[0,.12,0],[.152,.075,.108]);
+  mk(CYL(),MT.traje2,RAIZ,[0,.085,0],[.152,.03,.112]);
+  TR=new THREE.Group();TR.position.set(0,.1,0);RAIZ.add(TR);mk(SPH(),MT.traje,TR,[0,.02,0],[.148,.07,.103]);
+  mk(perfil([[.142,0],[.15,.07],[.162,.18],[.178,.3],[.186,.38],[.18,.43],[.152,.48],[.095,.52],[.058,.535]]),MT.traje,TR,[0,0,0],[1,1,.68]);
+  mk(perfil([[.18,.35],[.191,.39],[.185,.435],[.157,.485],[.1,.525],[.066,.54]]),MT.traje2,TR,[0,.002,0],[1.01,1,.7]);
+  mk(geo('cuello',()=>new THREE.TorusGeometry(.068,.02,10,28)),MT.traje2,TR,[0,.535,0],[1,1,1],[Math.PI/2,0,0]);
+  mk(BOX(),MT.traje2,TR,[.085,.33,-.124],[.085,.1,.012],[-.08,0,0]);mk(BOX(),MT.traje,TR,[.085,.378,-.13],[.088,.02,.012],[-.08,0,0]);
+  mk(BOX(),MT.traje2,TR,[-.1,.12,-.11],[.075,.085,.01],[-.05,.2,0]);
+  mk(CYL(),MT.piel,TR,[0,.57,-.005],[.048,.08,.048]);
+  [-1,1].forEach(s=>{const sh=new THREE.Object3D();sh.position.set(s*.18,.445,0);TR.add(sh);P['hom'+s]=sh;mk(SPH(),MT.traje2,TR,[s*.175,.452,0],[.058,.056,.058])});
+  HD=cabeza();HD.position.set(0,.68,-.005);TR.add(HD);
+  [-1,1].forEach(s=>{P['br'+s]=mk(geo('brazo',()=>capsula(.05,.045,L.brazo)),MT.traje,G);P['an'+s]=mk(geo('ante',()=>capsula(.045,.039,L.ante-.03)),MT.traje,G);
+   P['pu'+s]=mk(CYL(),MT.traje2,G,null,[.047,.035,.047]);P['ma'+s]=mano(s);P['ma'+s].scale.setScalar(1.08);G.add(P['ma'+s]);
+   P['mu'+s]=mk(geo('muslo',()=>capsula(.088,.066,L.muslo)),MT.traje,G);P['pi'+s]=mk(geo('pierna',()=>capsula(.062,.052,L.pierna)),MT.traje,G);
+   P['bo'+s]=bota();G.add(P['bo'+s])});
   G.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return G}
- function seg(m,A,B,r){const d=B.clone().sub(A),L=d.length();m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(Y,d.normalize());m.scale.set(r,L,r)}
- function ik(S,T,a,b,pole){const d0=T.clone().sub(S),D=d0.length(),d=Math.min(D,a+b-1e-3),u=d0.normalize(),Tc=S.clone().addScaledVector(u,d);
-  const ca=(a*a+d*d-b*b)/(2*a*d),al=a*ca,h=Math.sqrt(Math.max(0,a*a-al*al)),pp=pole.clone().addScaledVector(u,-pole.dot(u)).normalize();
+ /* ---------- utilidades ---------- */
+ function orienta(m,A,B){const d=B.clone().sub(A);m.position.copy(A);m.quaternion.setFromUnitVectors(Yv,d.normalize())}
+ function ik(S,T,a,b,pole){const d0=T.clone().sub(S),D=Math.max(1e-4,d0.length()),d=Math.min(D,a+b-1e-3),u=d0.multiplyScalar(1/D),Tc=S.clone().addScaledVector(u,d);
+  const ca=cl((a*a+d*d-b*b)/(2*a*d),-1,1),al=a*ca,h=Math.sqrt(Math.max(0,a*a-al*al)),pp=pole.clone().addScaledVector(u,-pole.dot(u)).normalize();
   return [S.clone().addScaledVector(u,al).addScaledVector(pp,h),Tc]}
- const parte=n=>Mref&&Mref.parts.find(p=>p.userData.nombre===n);
- const desp=n=>{const p=parte(n);return p?p.position.clone().sub(p.userData.b).multiplyScalar(Mref.sc.scale.x):new V3()};
- function mano(h,t,play){const o=new V3(...h.t).add(desp(h.p));const c=h.c;if(!c)return o;
-  let a=(h.ang=(h.ang||0)+(play?c.w:0)*h.dt)+(c.fase||0);if(c.arco){const f=.5-.5*Math.cos(a);o.y-=c.r*f;o.z+=c.r*.35*f;return o}
-  if(c.ax==='z'){o.x+=c.r*Math.cos(a);o.y+=c.r*Math.sin(a)}else{o.y+=c.r*Math.cos(a);o.z+=c.r*Math.sin(a)}return o}
- function pon(M){Mref=M;cfg=CF[M.id]||null;if(!cfg){if(G)G.visible=false;return}if(!G)build();if(!G.parent)S.add(G);
-  const k=M.sc.scale.x;G.scale.setScalar(k);G.position.set(cfg.x,-1.6,cfg.z);G.rotation.y=0;TR.rotation.x=-cfg.lean*Math.PI/180;LIMB.oreja.visible=!!cfg.oreja;
-  [cfg.L,cfg.R].forEach(h=>h.ang=0);G.visible=false}
- function upd(dt,play,t){if(!G||!cfg)return;const k=Mref.sc.scale.x,dx=desp(cfg.L.p).x*.6;G.position.x=cfg.x+dx;
-  TR.rotation.x=-(cfg.lean+Math.sin(t*1.3)*1.2)*Math.PI/180;TR.rotation.z=Math.sin(t*.7)*.015;G.updateMatrixWorld(true);
-  /* cabeza: mira la zona de corte */
-  const lk=new V3(...cfg.look[1]).add(desp(cfg.look[0])),hp=HD.getWorldPosition(new V3()),dl=lk.clone().sub(hp);TR.updateMatrixWorld(true);
-  const q=TR.getWorldQuaternion(new THREE.Quaternion()).invert();dl.applyQuaternion(q);
-  HD.rotation.set(Math.max(-.9,Math.min(.5,Math.atan2(dl.y,Math.hypot(dl.x,dl.z)))),Math.max(-1,Math.min(1,Math.atan2(-dl.x,-dl.z))),0,'YXZ');
-  [[-1,cfg.L],[1,cfg.R]].forEach(([s,h])=>{h.dt=dt;const S0=G.worldToLocal(LIMB['h'+s].getWorldPosition(new V3())),T=G.worldToLocal(mano(h,t,play));
-   const [E,W]=ik(S0,T,.3,.3,new V3(s*.9,-.6,.5));seg(LIMB['b'+s],S0,E,.052);LIMB['ca'+s].position.copy(E);
-   const fw=W.clone().sub(E).normalize(),Wm=W.clone().addScaledVector(fw,-.035);seg(LIMB['a'+s],E.clone().addScaledVector(fw,.1),Wm,.036);seg(LIMB['pu'+s],E,E.clone().addScaledVector(fw,.11),.047);
-   LIMB['m'+s].position.copy(W);LIMB['m'+s].quaternion.setFromUnitVectors(new V3(0,0,-1),fw)})}
- return {pon,upd,get G(){return G},get ok(){return !!cfg},get on(){return on},set on(v){on=v}}})();
+ const parte=n=>Mref&&Mref.parts.find(p=>p.userData.nombre===n||p.userData.grupo===n);
+ const desp=n=>{const p=n&&parte(n);return p?p.position.clone().sub(p.userData.b).multiplyScalar(Mref.sc.scale.x):V(0,0,0)};
+ const pivote=n=>{const p=parte(n);return p?Mref.sc.localToWorld(p.position.clone()):V(0,0,0)};
+ /* mandos: volante (centro, eje, radio, ángulo acumulado), palanca o punto fijo; devuelven punto de agarre y normal de la palma (mundo) */
+ function volante(c,ax,r,ang,parteN,sale){const o=V(...c).add(desp(parteN)),a=ang;
+  if(ax==='z'){o.x+=r*Math.cos(a);o.y+=r*Math.sin(a);o.z+=sale||.035;return {p:o,n:V(0,-1,-.35)}}
+  o.y+=r*Math.cos(a);o.z+=r*Math.sin(a);o.x+=sale||.035;return {p:o,n:V(-.35,-1,0)}}
+ const fijo=(pt,parteN,n)=>({p:V(...pt).add(desp(parteN)),n:n?V(...n):V(0,-1,0)});
+ /* ---------- configuración por máquina (coordenadas de mundo de la escena del modelo) ---------- */
+ const ejeDom=v=>{let m=0,k=-1;v.forEach((x,i)=>{if(Math.abs(x)>m){m=Math.abs(x);k=i}});return m>1e-3?k:-1};
+ const MAQ={
+  torno:{z:.98,x0:0,oreja:0,
+   ctl:{carro:s=>volante([-.17,-.785,.475],'z',.105,s.ang.carro,'carro'),trans:s=>volante([-.05,-.5,.44],'z',.05,s.ang.trans,'Carro transversal',.04),
+    tuerca:s=>fijo([.085,-.72,.53],'carro',[0,0,-1]),torre:s=>{const a=Math.min(1,s.tc/1.1)*Math.PI*.9;return fijo([-.06+.07*Math.cos(a),-.2,.1+.07*Math.sin(a)],'Carro superior y torre')},
+    compuesto:s=>fijo([-.14,-.3,.21],'Carro superior y torre',[1,-.3,-.3]),cola:s=>volante([1.37,-.4,.03],'x',.07,s.ang.cola,null,.03),colaApoyo:s=>fijo([1.18,-.2,.06],null),
+    descanso:s=>fijo([.13,-.55,.42],'carro'),pieza:s=>fijo([.45,-.3,-.05],null,[0,-1,0])},
+   plan(s){const drill=/^(centro|broca)/.test(s.h),cx=-.17+desp('carro').x;
+    if(s.fin)return {L:'descanso',R:'descanso',x:cx+.25,lean:8,foco:V(.3,-.35,-.11)};
+    if(drill)return {L:'colaApoyo',R:'cola',x:1.72,z:.42,yaw:72,lean:12,foco:V(.56,-.35,-.11)};
+    if(s.tc<1.3)return {L:'compuesto',R:'torre',x:cx+.2,lean:16,foco:V(-.06,-.25,0).add(desp('Carro superior y torre'))};
+    const foco=V(-.08,-.35,-.11).add(desp('Carro superior y torre'));
+    if(s.th)return {L:'tuerca',R:'trans',x:cx+.22,lean:19,foco};
+    return {L:'carro',R:'trans',x:cx+.2,lean:s.c?18:12,foco}},
+   ang(s,d){const drill=/^(centro|broca)/.test(s.h);if(drill)s.ang.cola-=d[0]*.55;else if(!s.th)s.ang.carro+=d[0]*.22;s.ang.trans+=cl(d[1],-3,3)*1.3},
+   maq(s,A){A.spin('husillo','x',-s.tt*9);if(!/^(centro|broca)/.test(s.h))s.cx=(s.p[0]-60)*.0035;A.move('carro','x',s.cx||0);
+    const dz=-(cl(s.p[1],-1,45)-20)*.004;['Carro transversal','Carro superior y torre'].forEach(n=>A.move(n,'y',/^(centro|broca)/.test(s.h)?(s.cz||0):(s.cz=dz)))}},
+  fresa_v:{z:1.28,x0:.6,
+   ctl:{X:s=>volante([1.22,-.085,.48],'x',.075,s.ang.x,'mesa',.04),Y:s=>volante([0,-.16,.84],'z',.07,s.ang.z,'Carro transversal'),
+    Q:s=>{const a=.35+cl(40-s.p[1],-50,20)*.018;return {p:V(.3,.6-.21*Math.cos(a),.45+.21*Math.sin(a)).add(desp('husillo').multiplyScalar(0)),n:V(-1,0,0)}},
+    hus:s=>{const a=s.tc*7;return fijo([.045*Math.cos(a),.27,.47+.045*Math.sin(a)],null,[0,0,1])},hus2:s=>fijo([-.03,.13,.5],null,[1,0,0]),
+    apoyo:s=>fijo([.4,.02,.67],'mesa'),apoyoY:s=>fijo([-.25,-.02,.67],'mesa')},
+   plan(s){const foco=V(0,.08,.48).add(V(desp('mesa').x*.0,0,0));if(s.fin)return {L:'apoyoY',R:'apoyo',x:.45,lean:8,foco};
+    if(s.tc<1.5)return {L:'hus2',R:'hus',x:.25,lean:6,foco:V(0,.2,.47)};
+    const k=s.dom;if(k===1)return {L:'Y',R:'Q',x:.42,lean:14,foco};if(k===2)return {L:'Y',R:'apoyo',x:.4,lean:16,foco};
+    return {L:'apoyoY',R:'X',x:.78,lean:15,foco}},
+   ang(s,d){s.ang.x+=d[0]*.3;s.ang.z+=d[2]*.35},
+   maq(s,A){A.spin('husillo','z',-s.tt*14);A.move('mesa','x',-s.p[0]*.0012);const z=s.p[2]*.0012;['mesa','Carro transversal'].forEach(n=>A.move(n,'y',z));
+    A.move('husillo','z',cl(s.p[1]-40,-25,60)*.0012)}},
+  fresa_h:{z:1.98,x0:.2,
+   ctl:{avance:s=>fijo([.43+.035*Math.sign(s.v[0]||0),.47,1.6],'Carro transversal',[0,-1,0]),Y:s=>volante([0,.435,1.44],'z',.065,s.ang.z,'Carro transversal'),
+    K:s=>volante([.3,-.065,1.44],'z',.07,s.ang.y,'Consola'),apoyo:s=>fijo([-.3,.63,1.05],'mesa')},
+   plan(s){const foco=V(0,.75,.8);if(s.fin)return {L:'apoyo',R:'avance',x:.1,lean:8,foco};
+    const k=s.dom;if(k===1)return {L:'apoyo',R:'K',x:.15,lean:18,foco};if(k===2)return {L:'Y',R:'avance',x:.2,lean:14,foco};
+    return {L:'apoyo',R:'avance',x:.2,lean:s.c?16:10,foco}},
+   ang(s,d){s.ang.z+=d[2]*.3;s.ang.y+=d[1]*.35},
+   maq(s,A){A.spin('husillo','y',s.tt*8);A.move('mesa','x',-s.p[0]*.0012);const y=(cl(s.p[1],60,130)-100)*.0015;['Consola','Carro transversal','mesa'].forEach(n=>A.move(n,'z',y));
+    ['Carro transversal','mesa'].forEach(n=>A.move(n,'y',s.p[2]*.0015))}},
+  taladro_col:{z:.98,x0:.14,
+   ctl:{palanca:s=>{const hub=pivote('palanca'),q=new THREE.Quaternion().setFromAxisAngle(V(1,0,0),s.lev||0),v=V(.075,-.21,.2).applyQuaternion(q);return {p:hub.add(v),n:V(-1,0,0)}},
+    vise:s=>fijo([-.15,.27,.24],'Pieza de trabajo',[1,0,0]),viseL:s=>fijo([-.17,.25,.18],'Pieza de trabajo',[1,0,0]),viseR:s=>fijo([.15,.25,.18],'Pieza de trabajo',[-1,0,0]),
+    mandril:s=>fijo([-.035,.58,.2],null,[1,0,0]),llave:s=>{const a=s.tc*6;return fijo([.06,.56+.02*Math.sin(a),.2+.02*Math.cos(a)],null,[-1,0,0])}},
+   plan(s){const foco=V(-.02,.27,.18).add(desp('Pieza de trabajo'));if(s.fin)return {L:'vise',R:'palanca',x:.14,lean:6,foco};
+    if(s.tc<1.6)return {L:'mandril',R:'llave',x:.08,lean:4,foco:V(0,.55,.18)};
+    if(s.p[1]>.5&&(Math.abs(s.v[0])>1||Math.abs(s.v[2])>1))return {L:'viseL',R:'viseR',x:.0,lean:16,foco};
+    return {L:'vise',R:'palanca',x:.14,lean:s.p[1]<0?14:8,foco}},
+   ang(s){const qd=cl(-s.p[1],-8,30);s.qd=qd;s.lev=qd*.05},
+   maq(s,A){A.spin('husillo','z',-s.tt*(s.giro?Math.abs(s.giro)*3:16));A.move('husillo','z',-(s.qd||0)*.0022);A.spin('palanca','x',s.lev||0);
+    A.move('Pieza de trabajo','x',-s.p[0]*.0012);A.move('Pieza de trabajo','y',s.p[2]*.0012)}},
+  rect_plana:{z:1.12,x0:.25,oreja:1,
+   ctl:{trav:s=>volante([-.05,-.6,.6],'z',.09,s.ang.x,null),bajada:s=>volante([-.04,.56,.33],'z',.055,s.ang.y,'Cabezal portamuela'),
+    boton:s=>{const u=cl(s.tt/1.4,0,1);return fijo([1.0,.36,.8+.02*Math.sin(u*Math.PI)],null,[0,0,1])},apoyo:s=>fijo([.55,-.31,.56],null),guarda:s=>fijo([.1,-.3,.55],null)},
+   plan(s){const foco=V(0,0,.1);if(s.fin)return {L:'guarda',R:'apoyo',x:.3,lean:8,foco};
+    if(s.tt<1.5)return {L:'trav',R:'boton',x:.45,lean:8,foco:V(1,.35,.8)};
+    if(s.ty<1.6)return {L:'trav',R:'bajada',x:.15,lean:12,foco:V(-.04,.3,.2)};
+    return {L:'trav',R:'apoyo',x:.2,lean:s.c?20:14,foco}},
+   ang(s,d){s.ang.x+=d[0]*.035;s.ang.y+=cl(d[1],-.5,.5)*25+cl(d[1],-60,60)*.08},
+   maq(s,A){A.spin('husillo','z',-s.tt*14);A.move('mesa','x',-s.p[0]*.0011);const y=(cl(s.p[1],29,90)-30)*.003;['Cabezal portamuela','Motor del husillo','Muela de segmentos','Guarda de la muela','Sistema de refrigerante'].forEach(n=>A.move(n,'z',y))}},
+  rect_cil:{z:1.5,x0:0,oreja:1,
+   ctl:{trav:s=>volante([-.72,-.48,.95],'z',.13,s.ang.x,null),avance:s=>volante([.78,-.48,.95],'z',.09,s.ang.r,null),apoyo:s=>fijo([.0,-.2,.74],null)},
+   plan(s){const foco=V(0,.26,.3).add(desp('mesa'));if(s.fin)return {L:'apoyo',R:'avance',x:.2,lean:8,foco};
+    const k=s.dom;if(k===0)return {L:'trav',R:'avance',x:-.15,lean:s.c?20:14,foco};
+    return {L:'trav',R:'avance',x:.25,lean:s.c?21:14,foco}},
+   ang(s,d){s.ang.x+=d[0]*.07;s.ang.r+=cl(d[1],-1.5,1.5)*6},
+   maq(s,A){A.spin('muela','x',-s.tt*18);A.spin('Pieza de trabajo','x',s.tt*3);A.move('mesa','x',(s.p[0]-90)*.002);
+    const z=(cl(s.p[1],14,22)-15)*.012;['Carro transversal','Cabezal portamuela','Muela abrasiva','Guarda de la muela','Motor y cubierta de banda'].forEach(n=>A.move(n,'y',z))}}};
+ /* ---------- estado del trabajo ---------- */
+ function nuevoST(){return {p:null,d:[0,0,0],v:[0,0,0],h:'',tc:9,ty:9,tt:0,ang:{carro:0,trans:0,cola:0,x:0,z:0,y:0,r:0},dom:0,fin:false,c:false,th:false,lt:-1}}
+ function lee(dt){const r=OPS.r||{},t=OPS.t;if(!ST||t<ST.lt-1e-3)ST=nuevoST();const p=(r.p||[0,0,0]).slice();while(p.length<3)p.push(0);
+  if(!ST.p)ST.p=p.slice();const d=p.map((x,i)=>x-ST.p[i]);ST.d=d;ST.p=p;const h=r.h||'';if(h&&h!==ST.h){if(ST.h)ST.tc=0;ST.h=h}
+  if(Math.abs(d[1])>1e-4&&!(CF&&CF.id==='torno'))ST.ty=0;const run=t>ST.lt+1e-6;ST.dt=t-Math.max(0,ST.lt);ST.lt=t;
+  if(run){ST.tc+=ST.dt;ST.ty+=ST.dt;ST.tt=t}
+  const ddt=Math.max(1e-3,ST.dt);ST.v=ST.v.map((v,i)=>run?v+(d[i]/ddt-v)*.18:v*.9);ST.dom=ejeDom(ST.v);
+  ST.c=!!r.c;ST.th=!!r.th;ST.giro=r.giro;ST.fin=t>=OPS.dur-1e-3;ST.run=run}
+ /* ---------- animación ---------- */
+ const MANO={};
+ function pon(M){Mref=M;const c=MAQ[M.id];CF=c?Object.assign({id:M.id},c):null;ST=null;if(!CF){if(G)G.visible=false;return}if(!G)build();if(!G.parent)S.add(G);
+  G.scale.setScalar(M.sc.scale.x);G.position.set(CF.x0,-1.6,CF.z);P.orejeras.visible=!!CF.oreja;RAIZ.position.set(0,.97,0);
+  CUERPO={x:0,z:0,yaw:0};[-1,1].forEach(s=>{MANO[s]={c:null,from:V(0,0,0),cur:null,u:1};P['pie'+s]={p:V(s*.12,0,0),from:V(s*.12,0,0),to:V(s*.12,0,0),u:1}});G.visible=false}
+ function maquina(){if(!CF||!OPS.op)return;lee();CF.ang(ST,ST.d);CF.maq(ST,API)}
+ function upd(dt,tw){if(!G||!CF||!ST)return;const k=Mref.sc.scale.x,pl=CF.plan(ST),loc=w=>G.worldToLocal(w.clone());G.updateMatrixWorld(true);
+  /* desplazamiento del cuerpo: camina hacia la posición de trabajo y gira para quedar de frente al mando */
+  const B=CUERPO,tx=cl((pl.x-CF.x0)/k,-2,2),tz=cl(((pl.z!=null?pl.z:CF.z)-CF.z)/k,-1.5,1),ty=(pl.yaw||0)*Math.PI/180;
+  const dv=V(tx-B.x,0,tz-B.z),dist=dv.length(),vmax=.8*dt;if(dist>1e-4){const m=Math.min(dist,vmax)*(dist>.02?1:.3);B.x+=dv.x/dist*m;B.z+=dv.z/dist*m}
+  B.yaw+=(ty-B.yaw)*Math.min(1,dt*2.5);const andando=dist>.03||Math.abs(ty-B.yaw)>.08,cy=Math.cos(B.yaw),sy=Math.sin(B.yaw);
+  const rp=RAIZ.position;
+  /* pies: paso cuando se alejan de su posición natural */
+  [-1,1].forEach(s=>{const f=P['pie'+s],o=P['pie'+(-s)],home=V(B.x+s*.12*cy,0,B.z-s*.12*sy);
+   if(f.u>=1&&o.u>=1&&f.p.distanceTo(home)>.11){const lead=f.p.distanceTo(home)>=o.p.distanceTo(V(B.x-s*.12*cy,0,B.z+s*.12*sy));if(lead||!andando){f.from.copy(f.p);f.to.copy(home);if(andando&&dist>.05)f.to.addScaledVector(dv.clone().normalize(),.08);f.u=0}}
+   if(f.u<1){f.u=Math.min(1,f.u+dt/.34);const e=ease(f.u);f.p.lerpVectors(f.from,f.to,e);f.p.y=Math.sin(f.u*Math.PI)*.07}});
+  const paso=Math.max(P['pie-1'].u<1?Math.sin(P['pie-1'].u*Math.PI):0,P['pie1'].u<1?Math.sin(P['pie1'].u*Math.PI):0);
+  const lean=(pl.lean||10)*Math.PI/180,adel=-Math.sin(lean)*.08;rp.set(B.x-sy*adel,.97-Math.max(0,lean-.2)*.12-paso*.012+Math.sin(tw*1.6)*.003,B.z+cy*adel);
+  /* torso: inclinación hacia la zona de trabajo y giro hacia las manos */
+  const mL=MANO[-1].cur,mR=MANO[1].cur;let tw2=0;if(mL&&mR){const m=mL.clone().add(mR).multiplyScalar(.5);{const lx=(m.x-rp.x)*cy-(m.z-rp.z)*sy,lz=(m.x-rp.x)*sy+(m.z-rp.z)*cy;tw2=cl(Math.atan2(-lx,Math.max(.2,-lz))*.45,-.45,.45)}}
+  TR.rotation.set(-(lean*.85)+Math.sin(tw*1.6)*.012,TR.rotation.y+(tw2-TR.rotation.y)*Math.min(1,dt*4),Math.sin(tw*.7)*.012,'YXZ');
+  RAIZ.rotation.y=B.yaw+TR.rotation.y*.3;RAIZ.updateMatrixWorld(true);
+  FOCO=pl.foco.clone();
+  /* cabeza: mira el punto de trabajo */
+  const hp=HD.getWorldPosition(V(0,0,0)),dl=pl.foco.clone().sub(hp).applyQuaternion(TR.getWorldQuaternion(new THREE.Quaternion()).invert());
+  const yaw=cl(Math.atan2(-dl.x,-dl.z),-1.1,1.1),pit=cl(Math.atan2(dl.y,Math.hypot(dl.x,dl.z)),-1,.6);
+  HD.rotation.set(HD.rotation.x+(pit-HD.rotation.x)*Math.min(1,dt*5),HD.rotation.y+(yaw-HD.rotation.y)*Math.min(1,dt*5),0,'YXZ');
+  /* manos: transición suave entre mandos y seguimiento del mando */
+  [[-1,pl.L],[1,pl.R]].forEach(([s,id])=>{const mn=MANO[s],c=CF.ctl[id](ST),obj=loc(c.p);
+   if(!mn.cur){mn.cur=obj.clone();mn.c=id}if(mn.c!==id){mn.from.copy(mn.cur);mn.c=id;mn.u=0}
+   if(mn.u<1){mn.u=Math.min(1,mn.u+dt/.55);const e=ease(mn.u);mn.cur.lerpVectors(mn.from,obj,e);mn.cur.y+=Math.sin(mn.u*Math.PI)*.09}else mn.cur.copy(obj);
+   const S0=loc(P['hom'+s].getWorldPosition(V(0,0,0))),n=c.n.clone(),T=mn.cur.clone();
+   const [E,W]=ik(S0,T.clone().addScaledVector(V(0,1,0),.02),L.brazo,L.ante+L.mano*.55,V(s*.85*cy+.35*sy,-.75,-s*.85*sy+.35*cy));
+   orienta(P['br'+s],S0,E);orienta(P['an'+s],E,W);const fw=W.clone().sub(E).normalize();P['pu'+s].position.copy(W).addScaledVector(fw,-.04);P['pu'+s].quaternion.setFromUnitVectors(Yv,fw);
+   /* mano: dedos hacia adelante del antebrazo, palma hacia el mando */
+   const ma=P['ma'+s],y=fw.clone(),zt=n.clone().addScaledVector(y,-n.dot(y));if(zt.lengthSq()<1e-4)zt.set(0,0,1);zt.normalize();
+   const x=new V3().crossVectors(y,zt).normalize(),z=new V3().crossVectors(x,y);ma.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));ma.position.copy(W).addScaledVector(fw,-.01)});
+  /* piernas */
+  [-1,1].forEach(s=>{const hip=loc(RAIZ.localToWorld(V(s*.1,-.06,0))),f=P['pie'+s].p,an=V(f.x,f.y+.09,f.z+.01);
+   const [K,A]=ik(hip,an,L.muslo,L.pierna,V(s*.08*cy-sy,.1,-s*.08*sy-cy));orienta(P['mu'+s],hip,K);orienta(P['pi'+s],K,A);P['bo'+s].position.set(A.x,f.y,A.z+.01);P['bo'+s].rotation.y=B.yaw})}
+ function caja(){if(!G)return null;const k=Mref.sc.scale.x,r=RAIZ.getWorldPosition(V(0,0,0)),b=new THREE.Box3(V(r.x-.32*k,-1.6,r.z-.3*k),V(r.x+.32*k,-1.6+1.86*k,r.z+.3*k));
+  if(FOCO)b.expandByPoint(FOCO);[-1,1].forEach(s=>{if(MANO[s]&&MANO[s].cur)b.expandByPoint(G.localToWorld(MANO[s].cur.clone()))});return b}
+ return {pon,upd,maquina,caja,get G(){return G},get ok(){return !!CF},get on(){return on},set on(v){on=v}}})();
 
 /* ================= OPERACIONES ================= */
 const VELS=[.5,1,2];
@@ -6448,6 +6574,7 @@ const OPS={op:null,c:null,t:0,play:false,vel:1,g:null,P:null,e:-1,L:'ops',
   const d=dt*(this.play?this.vel:0);let r;
   if(a.k==='inst'){r=a.upd(this.t,this.P,K,API)||{};const lr=setInst(r.v!=null?r.v:SIMS[M.id].ini,a.leer);if(r.val)$('#rdv').textContent=r.val;const el=$('#op_lect');if(el){const h=r.det||lr.det||'';if(el._h!==h){el._h=h;el.innerHTML=h}}}
   else r=this.c.upd(this.t,d)||{};
+  this.r=r;
   if(r.e!=null&&r.e!==this.e){this.e=r.e;$$('#po ol.etp li').forEach((li,j)=>{li.classList.toggle('on',j===r.e);li.classList.toggle('ok',j<r.e)})}
   if(this.t>=this.dur)$$('#po ol.etp li').forEach(li=>{li.classList.remove('on');li.classList.add('ok')});
   const hud=r.hud||'';if(hud!==this.hudT){this.hudT=hud;$('#hud').innerHTML=hud?'<div>'+esc(hud)+'<small>Animación a velocidad reducida para observar el proceso</small></div>':''}
@@ -6600,7 +6727,7 @@ $('#pl').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.k
 $('#fsm').onclick=()=>setFS(fsi-1);$('#fsp').onclick=()=>setFS(fsi+1);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(Aj.on)Aj.close();else if(vz.classList.contains('on'))tab(last);else Voz.parar()}});
 $('#lbar').style.width='100%';setTimeout(()=>$('#load').remove(),150);
-window.IND={CAT,MOD,show,get M(){return M},setExp,choose,toggleSim,toggleAuto,Voz,GL,modo,OPS,USO,tab,get cam(){return cam}};
+window.IND={OPER,CAT,MOD,show,get M(){return M},setExp,choose,toggleSim,toggleAuto,Voz,GL,modo,OPS,USO,tab,get cam(){return cam}};
 })();
 
 </script>
