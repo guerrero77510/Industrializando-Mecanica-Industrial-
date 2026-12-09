@@ -66,6 +66,14 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #opv{position:absolute;right:12px;top:54px;width:36%;max-width:520px;aspect-ratio:25/18;border:1px solid color-mix(in srgb,var(--a) 60%,var(--l));border-radius:12px;pointer-events:none;box-shadow:0 8px 28px #0007}
 #opv span{position:absolute;left:8px;top:8px;font-size:.75em;font-weight:700;background:#000b;color:var(--a);padding:2px 9px;border-radius:9px}
 @media(max-width:800px){#opv{width:44%;top:46px}}
+/* Trabajos: pantalla dividida (izquierda: trabajo en la pieza · derecha: operador) */
+#wkl{display:none;position:absolute;left:14px;top:14px;font-size:.75em;font-weight:700;background:#000b;color:var(--a);padding:2px 9px;border-radius:9px;pointer-events:none}
+#cw.split #wkl{display:block}
+#cw.split #opv{left:50%;right:0;top:0;bottom:0;width:auto;max-width:none;aspect-ratio:auto;border:0;border-left:2px solid var(--a);border-radius:0;box-shadow:none}
+#cw.split #opv span{top:14px;left:14px}
+#cw.split #tools,#cw.split #hud,#cw.split .hint{right:calc(50% + 14px)}
+#cw.split #rd{top:46px}
+@media(max-width:800px){#cw.split #opv{left:0;top:50%;border-left:0;border-top:2px solid var(--a)}#cw.split #tools{right:14px}#cw.split #hud{right:14px;bottom:calc(50% + 10px)}#cw.split .hint{display:none}#cw.split #hud small{display:none}}
 #hud{position:absolute;left:14px;right:120px;bottom:40px;display:none;pointer-events:none}
 #hud div{display:inline-block;background:#000c;border:1px solid #fff3;border-left:3px solid var(--a);color:#fff;border-radius:10px;padding:7px 12px;font-size:13px;max-width:100%}
 #hud small{display:block;color:#aab4c0;font-size:11px}
@@ -145,7 +153,7 @@ footer{max-width:1150px;margin:auto;padding:0 22px 60px;color:var(--m);font-size
 <footer id="pie"></footer>
 
 <div id="visor"><div id="cw"><canvas id="cv" aria-label="Modelo 3D"></canvas><div id="lb"></div>
-<div id="rd"><small>Lectura</small><b id="rdv"></b></div><div id="hud"></div><div id="opv" hidden><span>👷 Vista del operador</span></div>
+<div id="rd"><small>Lectura</small><b id="rdv"></b></div><div id="hud"></div><div id="wkl">🔧 Trabajo en la pieza</div><div id="opv" hidden><span>👷 Vista del operador</span></div>
 <div id="tools"><button id="vreset" title="Volver a la vista inicial">⟲ Vista</button></div>
 <div class="hint" id="hint"></div></div>
 <aside id="sp"><button id="back">← Volver</button><div id="ph" style="margin-top:14px"></div>
@@ -6289,7 +6297,16 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastT)
  if(xp>.3){const w=cv.clientWidth,h=cv.clientHeight,v=new V3();M.sc.updateMatrixWorld();
   M.parts.forEach(p=>{const u=p.userData,L=u.l;if(!L)return;v.copy(u.c);p.localToWorld(v);v.project(cam);
    if(v.z>1){L.style.display='none';return}L.style.display='';L.style.left=(v.x+1)/2*w+'px';L.style.top=(1-v.y)/2*h+'px';L.style.opacity=Math.min(1,(xp-.3)/.4)})}
- R.render(S,cam);vistaOperador(dt)}
+ renderMain();vistaOperador(dt)}
+
+/* Vista principal: en Trabajos con operador ocupa solo su mitad de la pantalla (izquierda, o arriba en pantallas angostas) */
+const SPL=matchMedia('(max-width:800px)');let splitOn=null;
+function renderMain(){const on=MODO==='trab'&&!!OPS.op&&OPER.ok&&OPER.on,W=cv.clientWidth,H=cv.clientHeight,vert=SPL.matches;
+ if(on!==splitOn){splitOn=on;cw.classList.toggle('split',on)}if(!W||!H)return;
+ let w=W,h=H,y=0;if(on){if(vert){h=H/2;y=H/2}else w=W/2}
+ const asp=w/h,z=on?Math.max(.55,Math.min(1,asp/(W/H))):1;
+ if(Math.abs(cam.aspect-asp)>1e-4||cam.zoom!==z){cam.aspect=asp;cam.zoom=z;cam.updateProjectionMatrix()}
+ if(on)R.setViewport(0,y,w,h);R.render(S,cam);if(on)R.setViewport(0,0,W,H)}
 
 /* Vista del operador: segundo encuadre (recuadro) con la máquina completa y la persona trabajando */
 let camO=null,opT=0;
